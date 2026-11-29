@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#07130d" />
-    <meta name="description" content="HASHIM Namaz Times — namaz ke auqaat, tracker, tasbeeh, Qibla aur jamaat times. Phone par app ki tarah install karo." />
+    <meta name="description" content="HASHIM Namaz Times — namaz ke auqaat, tracker, tasbeeh, Qibla aur jamaat times." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -219,11 +219,16 @@
       .tick[aria-pressed="true"]{ background:var(--green); border-color:var(--green); color:#04140a; }
       .tick:focus-visible{ outline:2px solid var(--green-bright); outline-offset:2px; }
       .tick.locked{
-        border-style:dashed; border-color:var(--line-soft); background:#081a10;
-        color:var(--faint); opacity:.55; cursor:not-allowed;
+        border-style:dashed; border-color:var(--gold-soft); background:#081a10;
+        color:var(--gold); opacity:.95; cursor:not-allowed;
       }
-      .tick.locked svg{ width:17px; height:17px; }
+      .tick.locked svg{ width:19px; height:19px; }
       .prow.locked .pname .en{ color:var(--muted); }
+      .prow .pname .lock-note{
+        display:flex; align-items:center; gap:4px; color:var(--gold-soft);
+        font-size:.7rem; font-weight:700; white-space:nowrap; margin-top:1px;
+      }
+      .prow .pname .lock-note svg{ width:11px; height:11px; flex:0 0 11px; }
 
       /* ---------- Settings ---------- */
       .gear-btn{
@@ -468,33 +473,6 @@
       @media (min-width:560px){
         .hero .timer{ font-size:4rem; }
       }
-      /* ---------- App install (PWA) ---------- */
-      .install-card{
-        border-color:var(--gold-soft);
-        background:linear-gradient(180deg,#1a2b16,#0d2417);
-        display:block;
-      }
-      .install-card.installed{ border-color:var(--green-dim); background:linear-gradient(180deg,var(--card-2),var(--card)); }
-      .install-row{ display:flex; gap:14px; align-items:center; }
-      .install-icon{ width:64px; height:64px; flex:0 0 64px; border-radius:16px; border:1px solid var(--gold-soft); display:block; }
-      .install-txt{ flex:1 1 auto; min-width:0; }
-      .install-txt h2{ margin:0 0 3px; font-size:1.02rem; }
-      .install-txt p{ margin:0; color:var(--muted); font-size:.84rem; }
-      .install-btn{
-        margin-top:14px; width:100%; background:var(--gold); color:#241c02; border:none; border-radius:999px;
-        padding:13px 20px; font-weight:800; font-size:.98rem; font-family:inherit; cursor:pointer; min-height:50px;
-        display:flex; align-items:center; justify-content:center; gap:8px; -webkit-tap-highlight-color:transparent;
-      }
-      .install-btn:active{ transform:scale(.98); }
-      .install-btn.secondary{ background:transparent; color:var(--text); border:1px solid var(--line); margin-top:9px; min-height:46px; font-size:.9rem; }
-      .install-steps{ display:none; margin-top:14px; border:1px solid var(--line-soft); background:#0a2013; border-radius:14px; padding:14px 14px 10px; }
-      .install-steps.show{ display:block; }
-      .install-steps ol{ margin:0; padding-left:20px; color:var(--text); font-size:.88rem; }
-      .install-steps ol li{ margin-bottom:8px; }
-      .install-steps ol li strong{ color:var(--gold); }
-      .install-steps .is-note{ color:var(--muted); font-size:.8rem; margin:4px 0 4px; }
-      .install-done{ display:none; align-items:center; gap:8px; color:var(--green-bright); font-weight:800; font-size:.92rem; margin-top:10px; }
-      .install-done.show{ display:flex; }
       @media (prefers-reduced-motion: reduce){
         .dial, .progress > div, .toast{ transition:none; }
       }
@@ -526,30 +504,6 @@
         <button class="loc-mini-btn" id="bannerDetectBtn">Detect Karo</button>
         <button class="loc-mini-btn ghost" id="bannerPickBtn">Sheher Chuno</button>
       </div>
-
-      <!-- App Install — phone par app ki tarah lagao -->
-      <section class="card install-card" id="installCard" aria-label="App install karo — home screen par lagao">
-        <div class="install-row">
-          <img class="install-icon" src="data:image/png;base64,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" alt="HASHIM Namaz Times app icon — sunehra chaand" width="64" height="64" />
-          <div class="install-txt">
-            <h2>App Install Karo · <span class="ur" style="color:var(--gold);">ایپ انسٹال کرو</span></h2>
-            <p>Is site ko phone par <strong style="color:var(--text);">app ki tarah</strong> lagao — home screen par <strong style="color:var(--text);">HASHIM Namaz Times</strong> ka icon ban jayega aur app <strong style="color:var(--text);">poori screen (full screen)</strong> mein khulega, browser ke baghair.</p>
-          </div>
-        </div>
-        <button class="install-btn" id="installBtn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg> App Install Karo</button>
-        <button class="install-btn secondary" id="installGuideBtn" type="button" aria-expanded="false" aria-controls="installSteps">Tarika Dekho — Step by Step</button>
-        <div class="install-steps" id="installSteps">
-          <p class="is-note"><strong style="color:var(--gold);">Chrome (Android) mein:</strong></p>
-          <ol>
-            <li>Chrome ke upar dayein taraf <strong>⋮ (teen nuqte / menu)</strong> dabao.</li>
-            <li>Menu mein <strong>“Install app”</strong> ya <strong>“Add to Home screen”</strong> dabao.</li>
-            <li>Phir <strong>Install / Add</strong> dabao — home screen par chaand wala icon aa jayega.</li>
-            <li>Ab roz usi icon se kholo — app full screen khulega.</li>
-          </ol>
-          <p class="is-note"><strong style="color:var(--gold);">iPhone (Safari) mein:</strong> neeche <strong>Share</strong> button dabao, phir <strong>“Add to Home Screen”</strong> dabao.</p>
-        </div>
-        <div class="install-done" id="installDone">✓ App install hai — home screen wale icon se kholo, full screen chalega.</div>
-      </section>
 
       <div class="datebar">
         <span class="greg" id="gregDate">—</span>
@@ -872,6 +826,7 @@
           </div>
           <p class="sb-sub">Masjid, class ya meeting mein jane se pehle isay <strong style="color:var(--text);">ON</strong> kar do — phir reminder par ringtone <strong style="color:var(--text);">bilkul nahi bajegi</strong>, sirf notification aayegi aur phone halka sa vibrate hoga. Bahar aa kar OFF kar dena.</p>
         </div>
+        <p class="hint" style="margin:12px 0 0;"><strong style="color:var(--text);">Bhool jane par yaad dihani:</strong> agar kisi namaz ka waqt guzar jaye aur tum ne us par tick na lagaya ho, to 30 minute baad ek notification aayegi — “namaz reh gayi lagti hai” — taake tum qaza parh sako. Namaz parh kar tick laga diya ho to ye notification nahi aayegi.</p>
         <p class="hint" style="margin:12px 0 0;">Note: Notification aur ringtone tabhi chalenge jab ye page phone mein khula ho. Page band ho to reminder nahi aayega — aur ringtone ke liye phone silent par na rakho.</p>
       </section>
 
@@ -1048,8 +1003,8 @@
         var r = dayRecord(today);
         // Jis namaz ka waqt abhi nahi aaya, us par tick nahi lag sakta — tick sirf waqt aane ke baad.
         // (Jo tick pehle se laga hai, woh hataya ja sakta hai.)
-        if(!r[key] && state.timingsMin){
-          var m = state.timingsMin[key];
+        if(!r[key]){
+          var m = state.timingsMin ? state.timingsMin[key] : null;
           var nw = new Date();
           if(m == null || nw.getHours()*60 + nw.getMinutes() < m){
             toast("Is namaz ka waqt abhi nahi aaya — tick waqt aane ke baad lagega");
@@ -1061,6 +1016,21 @@
         renderPrayers(); renderTracker();
         if(r[key]) vibrate(20);
         if(countDay(today) === 5) toast("MashAllah! Aaj ki 5 ki 5 namazein poori ho gayin");
+      }
+      // Waqt se pehle wala tick kabhi nahi rehna chahiye: agar aaj ke record mein kisi aisi
+      // namaz ka tick save ho jiska waqt abhi nahi aaya (masalan purani copy se laga hua),
+      // to woh tick hata do — tick sirf usi namaz ka rahega jiska waqt aa chuka ho.
+      function sanitizeTodayTicks(){
+        if(!state.timingsMin) return;
+        var today = dateKey(new Date());
+        var rec = state.tracker[today]; if(!rec) return;
+        var nw = new Date(); var nowMin = nw.getHours()*60 + nw.getMinutes();
+        var changed = false;
+        TRACKED.forEach(function(k){
+          var m = state.timingsMin[k];
+          if(rec[k] && (m == null || nowMin < m)){ delete rec[k]; changed = true; }
+        });
+        if(changed){ store("hnt_tracker", state.tracker); renderTracker(); }
       }
 
       /* ================= Prayer list ================= */
@@ -1090,7 +1060,9 @@
           var locked = p.track && !done && (mins == null || nowMin < mins);
           html += '<div class="prow'+(p.key===nextKey?" next":"")+(done?" done":"")+(locked?" locked":"")+'">'
                 + '<div class="pic">'+ICONS[p.icon]+'</div>'
-                + '<div class="pname"><span class="en">'+p.en+'</span><span class="rm">'+p.roman+'</span></div>'
+                + '<div class="pname"><span class="en">'+p.en+'</span><span class="rm">'+p.roman+'</span>'
+                + (locked ? '<span class="lock-note">'+ICONS.lock+'Waqt abhi nahi aaya</span>' : '')
+                + '</div>'
                 + '<div class="pur ur">'+p.ur+'</div>'
                 + '<div class="ptime">'+f.t+'<small>'+f.ap+'</small>'+jbtn+'</div>'
                 + (p.track
@@ -1224,6 +1196,7 @@
         } else {
           $("ramadanCard").classList.remove("show");
         }
+        sanitizeTodayTicks();
         renderPrayers(); tickCountdown();
       }
       /* ================= Location ================= */
@@ -1375,9 +1348,14 @@
         var nf = fmt12(info.at.getHours()*60 + info.at.getMinutes());
         $("nowLine").textContent = "Abhi " + fmt12(now.getHours()*60+now.getMinutes()).t + " " + fmt12(now.getHours()*60+now.getMinutes()).ap
           + " hain · " + info.en + " ka waqt " + nf.t + " " + nf.ap + " par hai";
+        // Har naye minute par tick ke lock dobara check karo: jis namaz ka waqt aa gaya,
+        // us ka lock khud khul jaye — aur waqt se pehle laga koi purana tick ho to hat jaye.
+        var curMin = now.getHours()*60 + now.getMinutes();
+        if(curMin !== lastLockMin){ lastLockMin = curMin; sanitizeTodayTicks(); renderPrayers(); }
         renderNextHighlight();
       }
       var lastNextKey = "__";
+      var lastLockMin = -1;
       function renderNextHighlight(){
         var nk = state.nextInfo ? state.nextInfo.key + (state.nextInfo.tomorrow ? "T" : "") : null;
         if(nk !== lastNextKey){ lastNextKey = nk; renderPrayers(); }
@@ -1650,7 +1628,7 @@
           return;
         }
         if(!state.remind) st.textContent = "Off hai — on karne par notification ki ijazat mangi jayegi.";
-        else if(Notification.permission === "granted") st.textContent = "On hai — har namaz se 10 minute pehle adhan ringtone bajegi aur notification aayegi (jab page khula ho).";
+        else if(Notification.permission === "granted") st.textContent = "On hai — har namaz se 10 minute pehle adhan ringtone bajegi aur notification aayegi (jab page khula ho). Aur agar koi namaz ka waqt guzar jaye aur tick na laga ho, to 30 minute baad bhool jane ki yaad dihani wali notification bhi aayegi.";
         else if(Notification.permission === "denied") st.textContent = "Notification ki ijazat band hai — phone ki browser settings se allow karo.";
         else st.textContent = "On hai, lekin ijazat abhi pending hai.";
       }
@@ -1700,12 +1678,25 @@
             state.notified[key0] = 1; store("hnt_notified", state.notified);
             try{ new Notification(p.en + " ka waqt ho gaya", { body: p.en + " ki namaz ka waqt shuru ho gaya hai." }); }catch(e){}
           }
+          // Bhool jane par yaad dihani: namaz ka waqt guzre 30 minute ho jayein aur us par
+          // tick bhi na laga ho, to ek notification bhejo — taake banda qaza parh le.
+          // Har namaz ke liye din mein sirf ek dafa.
+          var elapsed = Math.round((now - at)/60000);
+          var keyMissed = today + "_" + p.key + "_missed";
+          if(elapsed >= 30 && !state.notified[keyMissed]){
+            state.notified[keyMissed] = 1; store("hnt_notified", state.notified);
+            var rec = state.tracker[today] || {};
+            if(!rec[p.key]){
+              vibrate([80, 60, 80]);
+              try{ new Notification(p.en + " ki namaz reh gayi lagti hai", { body: p.en + " ka waqt guzar gaya hai aur tick bhi nahi laga. Agar parh li hai to tick laga do — warna jald qaza parh lo." }); }catch(e){}
+            }
+          }
         });
       }
 
       /* ================= Views (tools alag screens par) ================= */
       var VIEW_SECTIONS = {
-        home:    ["installCard", "secHero", "ramadanCard", "secTimings", "secTracker", "secReminder"],
+        home:    ["secHero", "ramadanCard", "secTimings", "secTracker", "secReminder"],
         tasbeeh: ["secTasbeeh"],
         qibla:   ["secQibla"],
         duas:    ["secAyat", "secDuas"],
@@ -1843,73 +1834,6 @@
       window.addEventListener("pagehide", function(){
         if(ringState === "playing" || ringState === "loading") stopAdhan();
       });
-    })();
-    </script>
-    <script>
-    (function(){
-      "use strict";
-      /* ===== PWA: install prompt, guide, standalone detection, service worker ===== */
-      var card = document.getElementById("installCard");
-      var btn = document.getElementById("installBtn");
-      var guideBtn = document.getElementById("installGuideBtn");
-      var steps = document.getElementById("installSteps");
-      var done = document.getElementById("installDone");
-      var deferredPrompt = null;
-
-      function isStandalone(){
-        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
-          || (window.matchMedia && window.matchMedia("(display-mode: fullscreen)").matches)
-          || window.navigator.standalone === true;
-      }
-      function showInstalled(){
-        if(!card) return;
-        card.classList.add("installed");
-        if(btn) btn.style.display = "none";
-        if(guideBtn) guideBtn.style.display = "none";
-        if(steps) steps.classList.remove("show");
-        if(done) done.classList.add("show");
-      }
-      if(isStandalone()) showInstalled();
-
-      window.addEventListener("beforeinstallprompt", function(e){
-        e.preventDefault();
-        deferredPrompt = e;
-      });
-      window.addEventListener("appinstalled", function(){
-        deferredPrompt = null;
-        showInstalled();
-        var t = document.getElementById("toast");
-        if(t){ t.textContent = "MashAllah! App install ho gaya — home screen par icon aa gaya hai"; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 3400); }
-      });
-
-      if(btn){
-        btn.addEventListener("click", function(){
-          if(isStandalone()){
-            showInstalled();
-          } else {
-            if(steps){
-              var open = steps.classList.toggle("show");
-              if(guideBtn) guideBtn.setAttribute("aria-expanded", open ? "true" : "false");
-              if(open) steps.scrollIntoView({ block:"nearest", behavior:"smooth" });
-            }
-          }
-        });
-      }
-      if(guideBtn && steps){
-        guideBtn.addEventListener("click", function(){
-          var open = steps.classList.toggle("show");
-          guideBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        });
-      }
-      if(window.matchMedia){
-        var mq = window.matchMedia("(display-mode: standalone)");
-        if(mq && mq.addEventListener) mq.addEventListener("change", function(e){ if(e.matches) showInstalled(); });
-      }
-      if("serviceWorker" in navigator){
-        window.addEventListener("load", function(){
-          navigator.serviceWorker.register("data:application/javascript;base64,LyogSEFTSElNIE5hbWF6IFRpbWVzIOKAlCBzZXJ2aWNlIHdvcmtlciAob2ZmbGluZSBzaGVsbCkKICAgTm90ZTogdGhpcyBmaWxlIGxpdmVzIHVuZGVyIGFzc2V0cy8sIHNvIGl0cyBzY29wZSBpcyBhc3NldHMvLgogICBJdCBjYWNoZXMgdGhlIGFwcCBzaGVsbCBmaWxlcyBzbyByZXBlYXQgdmlzaXRzIGxvYWQgZmFzdGVyIGFuZAogICB0aGUgaWNvbi9tYW5pZmVzdC9yaW5ndG9uZSBhcmUgYXZhaWxhYmxlIG9mZmxpbmUuICovCnZhciBDQUNIRSA9ICJobnQtdjEiOwp2YXIgQVNTRVRTID0gWwogICIuL2ljb24tMTkyLnBuZyIsCiAgIi4vaWNvbi01MTIucG5nIiwKICAiLi9pY29uLW1hc2thYmxlLTUxMi5wbmciLAogICIuL2FwcGxlLXRvdWNoLWljb24ucG5nIiwKICAiLi9tYW5pZmVzdC53ZWJtYW5pZmVzdCIsCiAgIi4vcmluZ3RvbmUubXAzIiwKICAiLi4vaW5kZXguaHRtbCIKXTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJpbnN0YWxsIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7CiAgICAgIHJldHVybiBQcm9taXNlLmFsbFNldHRsZWQoQVNTRVRTLm1hcChmdW5jdGlvbiAodSkgeyByZXR1cm4gYy5hZGQodSk7IH0pKTsKICAgIH0pLnRoZW4oZnVuY3Rpb24gKCkgeyByZXR1cm4gc2VsZi5za2lwV2FpdGluZygpOyB9KQogICk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImFjdGl2YXRlIiwgZnVuY3Rpb24gKGUpIHsKICBlLndhaXRVbnRpbCgKICAgIGNhY2hlcy5rZXlzKCkudGhlbihmdW5jdGlvbiAoa2V5cykgewogICAgICByZXR1cm4gUHJvbWlzZS5hbGwoa2V5cy5tYXAoZnVuY3Rpb24gKGspIHsgaWYgKGsgIT09IENBQ0hFKSByZXR1cm4gY2FjaGVzLmRlbGV0ZShrKTsgfSkpOwogICAgfSkudGhlbihmdW5jdGlvbiAoKSB7IHJldHVybiBzZWxmLmNsaWVudHMuY2xhaW0oKTsgfSkKICApOwp9KTsKc2VsZi5hZGRFdmVudExpc3RlbmVyKCJmZXRjaCIsIGZ1bmN0aW9uIChlKSB7CiAgaWYgKGUucmVxdWVzdC5tZXRob2QgIT09ICJHRVQiKSByZXR1cm47CiAgZS5yZXNwb25kV2l0aCgKICAgIGNhY2hlcy5tYXRjaChlLnJlcXVlc3QpLnRoZW4oZnVuY3Rpb24gKGhpdCkgewogICAgICB2YXIgbmV0ID0gZmV0Y2goZS5yZXF1ZXN0KS50aGVuKGZ1bmN0aW9uIChyZXMpIHsKICAgICAgICBpZiAocmVzICYmIHJlcy5vaykgewogICAgICAgICAgdmFyIGNvcHkgPSByZXMuY2xvbmUoKTsKICAgICAgICAgIGNhY2hlcy5vcGVuKENBQ0hFKS50aGVuKGZ1bmN0aW9uIChjKSB7IGMucHV0KGUucmVxdWVzdCwgY29weSk7IH0pOwogICAgICAgIH0KICAgICAgICByZXR1cm4gcmVzOwogICAgICB9KS5jYXRjaChmdW5jdGlvbiAoKSB7IHJldHVybiBoaXQ7IH0pOwogICAgICByZXR1cm4gaGl0IHx8IG5ldDsKICAgIH0pCiAgKTsKfSk7Cg==").catch(function(){ /* scope is assets/ — install via manifest + Add to Home screen still works */ });
-        });
-      }
     })();
     </script>
   </body>

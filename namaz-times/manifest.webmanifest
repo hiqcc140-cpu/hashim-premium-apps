@@ -1,0 +1,42 @@
+{
+  "name": "HASHIM Namaz Times",
+  "short_name": "Namaz Times",
+  "description": "Namaz ke auqaat, tracker, tasbeeh, Qibla aur jamaat times",
+  "lang": "ur",
+  "dir": "ltr",
+  "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/namaz-times/",
+  "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/namaz-times/",
+  "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/namaz-times/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f5efe0",
+  "theme_color": "#14532d",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Pinterest Video Downloader",
+  "short_name": "Pinterest DL",
+  "description": "Pinterest video aur photo downloader \u2014 Developed by Muhammad Hashim",
+  "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/pinterest-downloader/",
+  "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/pinterest-downloader/",
+  "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/pinterest-downloader/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#E60023",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

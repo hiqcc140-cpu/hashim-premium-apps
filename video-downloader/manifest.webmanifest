@@ -1,0 +1,33 @@
+{
+  "name": "Hashim TokSave — TikTok Downloader",
+  "short_name": "Hashim TokSave",
+  "description": "TikTok video bina watermark download karo.",
+  "lang": "en",
+  "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/video-downloader/",
+  "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/video-downloader/",
+  "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/video-downloader/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f3f1",
+  "theme_color": "#d92318",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

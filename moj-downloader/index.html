@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ur">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>Moj Video Downloader</title>
+    <style>
+      :root {
+        --bg: #faf7f0;
+        --surface: #ffffff;
+        --surface-2: #f3eee1;
+        --ink: #1c1a15;
+        --ink-soft: #5c564a;
+        --line: #e3dcc8;
+        --accent: #f5b800;
+        --accent-ink: #221a00;
+        --accent-soft: #fdf3d0;
+        --good: #1d7a3a;
+        --bad: #b3261e;
+        --bad-soft: #fbe9e7;
+        --shadow: 0 10px 30px rgba(60, 48, 0, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131109;
+          --surface: #1e1b12;
+          --surface-2: #262216;
+          --ink: #f4efdf;
+          --ink-soft: #b3ab94;
+          --line: #3a3524;
+          --accent: #ffc61a;
+          --accent-ink: #221a00;
+          --accent-soft: #33290a;
+          --good: #5cc475;
+          --bad: #ff8a80;
+          --bad-soft: #3a1712;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      .brand {
+        display: flex; align-items: center; gap: 10px;
+        font-weight: 800; letter-spacing: 0.14em; font-size: 13px;
+        color: var(--ink-soft); text-transform: uppercase;
+      }
+      .brand .dot {
+        width: 12px; height: 12px; border-radius: 4px;
+        background: var(--accent); flex: none;
+        box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
+      }
+      h1 {
+        font-size: 32px; line-height: 1.15; margin: 14px 0 6px; font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .tagline { margin: 0 0 20px; color: var(--ink-soft); font-size: 16px; }
+      .tagline strong { color: var(--ink); }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+      label.field-label {
+        display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px;
+      }
+      .link-row { display: flex; gap: 8px; }
+      .link-row input {
+        flex: 1 1 auto; min-width: 0;
+        height: 52px; padding: 0 14px;
+        font-size: 16px; color: var(--ink);
+        background: var(--surface-2);
+        border: 1.5px solid var(--line); border-radius: 12px;
+        outline: none;
+      }
+      .link-row input:focus { border-color: var(--accent); }
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        min-height: 52px; padding: 0 20px;
+        border-radius: 12px; font-size: 16px; font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none; text-align: center;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn[disabled] { opacity: 0.55; cursor: wait; transform: none; }
+      .btn-paste {
+        background: var(--surface-2); color: var(--ink);
+        border: 1.5px solid var(--line); flex: none; padding: 0 16px;
+      }
+      .btn-main {
+        background: var(--accent); color: var(--accent-ink);
+        width: 100%; margin-top: 12px; font-size: 18px; min-height: 56px;
+        box-shadow: inset 0 -3px 0 rgba(0,0,0,0.15);
+      }
+      .btn-dark { background: var(--ink); color: var(--bg); width: 100%; }
+      .btn-ghost {
+        background: transparent; color: var(--ink);
+        border: 1.5px solid var(--line); width: 100%;
+      }
+      .hint { font-size: 13.5px; color: var(--ink-soft); margin: 10px 2px 0; }
+
+      .status {
+        display: none; margin-top: 14px; padding: 12px 14px;
+        border-radius: 12px; background: var(--accent-soft);
+        font-size: 15px; font-weight: 600;
+      }
+      .status.show { display: flex; align-items: center; gap: 10px; }
+      .spinner {
+        width: 18px; height: 18px; flex: none; border-radius: 50%;
+        border: 3px solid rgba(128,110,0,0.25); border-top-color: var(--accent);
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+      .error {
+        display: none; margin-top: 14px; padding: 12px 14px;
+        border-radius: 12px; background: var(--bad-soft); color: var(--bad);
+        font-size: 15px; font-weight: 600;
+      }
+      .error.show { display: block; }
+
+      #resultCard { display: none; margin-top: 16px; }
+      #resultCard.show { display: block; }
+      .result-head { font-weight: 800; font-size: 17px; margin: 0 0 4px; }
+      .result-sub { color: var(--ink-soft); font-size: 14px; margin: 0 0 14px; }
+      .quality-grid { display: grid; gap: 10px; }
+      .qbtn {
+        appearance: none; cursor: pointer; text-align: left;
+        border: 1.5px solid var(--line); background: var(--surface-2);
+        border-radius: 14px; padding: 14px 16px; min-height: 64px;
+        display: flex; align-items: center; gap: 12px; width: 100%;
+        color: var(--ink);
+      }
+      .qbtn .qicon {
+        width: 42px; height: 42px; flex: none; border-radius: 10px;
+        background: var(--accent); color: var(--accent-ink);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 14px;
+      }
+      .qbtn .qtitle { font-weight: 800; font-size: 16px; display: block; }
+      .qbtn .qsub { font-size: 13.5px; color: var(--ink-soft); display: block; }
+      .qbtn[disabled] { opacity: 0.55; cursor: wait; }
+
+      #previewBox { display: none; margin-top: 16px; }
+      #previewBox.show { display: block; }
+      #previewBox video {
+        width: 100%; max-height: 62vh; border-radius: 14px;
+        background: #000; display: block;
+      }
+      .preview-actions { display: grid; gap: 10px; margin-top: 12px; }
+      .saved-note { color: var(--good); font-weight: 700; font-size: 14.5px; margin: 10px 2px 0; display: none; }
+      .saved-note.show { display: block; }
+
+      h2.section-title { font-size: 20px; margin: 30px 0 12px; font-weight: 800; }
+      .steps { display: grid; gap: 10px; }
+      .step {
+        display: flex; gap: 12px; align-items: flex-start;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 14px; padding: 14px 16px;
+      }
+      .step .num {
+        width: 30px; height: 30px; flex: none; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; display: flex; align-items: center; justify-content: center;
+        font-size: 15px;
+      }
+      .step p { margin: 3px 0 0; font-size: 15px; }
+      .step p b { display: block; font-size: 15.5px; }
+
+      .note-card {
+        margin-top: 16px; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+        font-size: 14.5px; color: var(--ink-soft);
+      }
+      .note-card b { color: var(--ink); }
+
+      footer {
+        margin-top: 34px; text-align: center; color: var(--ink-soft); font-size: 13.5px;
+      }
+      footer .fname { font-weight: 800; letter-spacing: 0.12em; color: var(--ink); }
+
+      /* WhatsApp channel popup */
+      .popup-backdrop {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(10, 8, 0, 0.55);
+        display: none; align-items: flex-end; justify-content: center;
+        padding: 16px;
+      }
+      .popup-backdrop.show { display: flex; }
+      .popup {
+        background: var(--surface); color: var(--ink);
+        border-radius: 20px; padding: 22px 20px 18px;
+        width: 100%; max-width: 420px; box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+      }
+      .popup .p-badge {
+        display: inline-block; background: #25d366; color: #06330f;
+        font-weight: 800; font-size: 12.5px; letter-spacing: 0.06em;
+        padding: 5px 10px; border-radius: 999px; margin-bottom: 10px;
+      }
+      .popup h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; }
+      .popup p { margin: 0 0 16px; color: var(--ink-soft); font-size: 14.5px; }
+      .popup .p-actions { display: grid; gap: 10px; }
+      .btn-wa { background: #25d366; color: #06330f; width: 100%; }
+      .btn-later { background: transparent; color: var(--ink-soft); width: 100%; min-height: 44px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="brand"><span class="dot"></span> Hashim &middot; Moj Downloader</div>
+      <h1>Moj Video Downloader</h1>
+      <p class="tagline">Moj ki video <strong>bina watermark</strong>, HD quality mein download karo — bas link paste karo, video hazir.</p>
+
+      <section class="card" aria-label="Moj video downloader">
+        <label class="field-label" for="linkInput">Moj video ka link yahan paste karo</label>
+        <div class="link-row">
+          <input id="linkInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="https://mojapp.in/@name/video/1234567890" />
+          <button class="btn btn-paste" id="pasteBtn" type="button">Paste</button>
+        </div>
+        <button class="btn btn-main" id="fetchBtn" type="button">Video Lao</button>
+        <p class="hint">Link Moj app se milega: video kholo &rarr; <b>Share</b> &rarr; <b>Copy Link</b>.</p>
+
+        <div class="status" id="statusBox" role="status"><span class="spinner" aria-hidden="true"></span><span id="statusText">Video dhoondh rahe hain…</span></div>
+        <div class="error" id="errorBox" role="alert"></div>
+
+        <div id="resultCard">
+          <p class="result-head">Video mil gayi! 🎬</p>
+          <p class="result-sub" id="resultSub">Apni pasand ki quality chuno — dono bina watermark hain.</p>
+          <div class="quality-grid">
+            <button class="qbtn" id="hdBtn" type="button">
+              <span class="qicon">HD</span>
+              <span><span class="qtitle">HD Download</span><span class="qsub">Sab se achhi quality &middot; bina watermark</span></span>
+            </button>
+            <button class="qbtn" id="sdBtn" type="button">
+              <span class="qicon">SD</span>
+              <span><span class="qtitle">SD Download</span><span class="qsub">Chhoti file &middot; jaldi download &middot; bina watermark</span></span>
+            </button>
+          </div>
+
+          <div id="previewBox">
+            <video id="previewVideo" controls playsinline preload="metadata"></video>
+            <div class="preview-actions">
+              <a class="btn btn-dark" id="saveBtn" href="#" download>⬇ Save / Download Karo</a>
+              <button class="btn btn-ghost" id="resetBtn" type="button">Naya Link Paste Karo</button>
+            </div>
+            <p class="saved-note" id="savedNote">Download shuru ho gaya hai — gallery / downloads folder mein check karo. ✅</p>
+          </div>
+        </div>
+      </section>
+
+      <h2 class="section-title">Kaise download karein?</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p><b>Moj app kholo</b>Jo video pasand aaye, use kholo aur Share wala button dabao.</p></div>
+        <div class="step"><span class="num">2</span><p><b>Link copy karo</b>Share menu se &ldquo;Copy Link&rdquo; chuno.</p></div>
+        <div class="step"><span class="num">3</span><p><b>Yahan paste karo</b>Upar wale box mein link paste karke &ldquo;Video Lao&rdquo; dabao, phir HD ya SD download karo.</p></div>
+      </div>
+
+      <div class="note-card">
+        <b>Note:</b> Sirf <b>public</b> Moj videos download hoti hain. Bina watermark wali asal file seedha Moj ke apne server se aati hai — Moj app se download karne par jo logo aata hai, woh is file mein nahi hota. Private ya delete shuda video download nahi hogi.
+      </div>
+
+      <footer>
+        <div class="fname">HASHIM</div>
+        <div>Moj Video Downloader &middot; Free &middot; Koi sign-up nahi</div>
+      </footer>
+    </main>
+
+    <div class="popup-backdrop" id="waPopup" role="dialog" aria-modal="true" aria-labelledby="waTitle">
+      <div class="popup">
+        <span class="p-badge">WHATSAPP CHANNEL</span>
+        <h3 id="waTitle">HASHIM CYBER SECURITY EXPERT</h3>
+        <p>Rozana naye tools, apps aur tech tips ke liye mera WhatsApp channel join karo — bilkul free.</p>
+        <div class="p-actions">
+          <a class="btn btn-wa" href="https://whatsapp.com/channel/0029VbEJXwe002T7pTkUjG1C" target="_blank" rel="noopener">Channel Join Karo</a>
+          <button class="btn btn-later" id="waClose" type="button">Baad Mein</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var API = "https://codemarket-d273ae066a43.herokuapp.com/api/v1/moj";
+        // Moj har post ki 3 files rakhta hai: watermark wali (Source 1-2),
+        // saaf HD (Source 3) aur saaf chhoti SD (Source 4). API ki list mein
+        // HD hamesha index 2 par aur SD index 3 par aati hai (do alag posts
+        // par file size mila kar test kiya gaya hai).
+        var HD_INDEX = 2;
+        var SD_INDEX = 3;
+
+        var linkInput = document.getElementById("linkInput");
+        var pasteBtn = document.getElementById("pasteBtn");
+        var fetchBtn = document.getElementById("fetchBtn");
+        var statusBox = document.getElementById("statusBox");
+        var statusText = document.getElementById("statusText");
+        var errorBox = document.getElementById("errorBox");
+        var resultCard = document.getElementById("resultCard");
+        var resultSub = document.getElementById("resultSub");
+        var hdBtn = document.getElementById("hdBtn");
+        var sdBtn = document.getElementById("sdBtn");
+        var previewBox = document.getElementById("previewBox");
+        var previewVideo = document.getElementById("previewVideo");
+        var saveBtn = document.getElementById("saveBtn");
+        var resetBtn = document.getElementById("resetBtn");
+        var savedNote = document.getElementById("savedNote");
+
+        var current = null;      // { clean, id, handle }
+        var qualitiesCount = 0;  // pehle job se mili source count
+        var blobUrl = null;
+        var busy = false;
+
+        function setStatus(msg) {
+          if (msg) { statusText.textContent = msg; statusBox.classList.add("show"); }
+          else { statusBox.classList.remove("show"); }
+        }
+        function setError(msg) {
+          if (msg) { errorBox.textContent = msg; errorBox.classList.add("show"); }
+          else { errorBox.classList.remove("show"); }
+        }
+        function setBusy(on) {
+          busy = on;
+          fetchBtn.disabled = on;
+          hdBtn.disabled = on;
+          sdBtn.disabled = on;
+          fetchBtn.textContent = on ? "Ruko…" : "Video Lao";
+        }
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+        function extractUrl(text) {
+          var m = String(text || "").match(/https?:\/\/[^\s<>"']+/i);
+          return m ? m[0].replace(/[)\].,;]+$/, "") : "";
+        }
+
+        function parseMoj(raw) {
+          var url = extractUrl(raw);
+          if (!url) return null;
+          var u;
+          try { u = new URL(url); } catch (e) { return null; }
+          if (!/(^|\.)mojapp\.in$/i.test(u.hostname)) return { notMoj: true };
+          var idMatch = u.pathname.match(/\/video\/(\d+)/);
+          var handleMatch = u.pathname.match(/\/@([^\/]+)/);
+          return {
+            clean: "https://mojapp.in" + u.pathname,
+            id: idMatch ? idMatch[1] : null,
+            handle: handleMatch ? handleMatch[1] : ""
+          };
+        }
+
+        function api(method, path, body) {
+          var opts = { method: method, headers: { "Content-Type": "application/json" } };
+          if (body) opts.body = JSON.stringify(body);
+          return fetch(API + path, opts).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+              if (!res.ok) {
+                var msg = data.detail || data.error || data.message || ("Server error " + res.status);
+                var err = new Error(msg);
+                err.httpStatus = res.status;
+                throw err;
+              }
+              return data;
+            });
+          });
+        }
+
+        // Job banata hai; agar qualities choose karni hon to diya gaya index
+        // select karke poll karta hai jab tak file taiyaar na ho jaye.
+        // index = -1 ka matlab: koi choice nahi (seedha result).
+        function runJob(index) {
+          return api("POST", "/jobs/", { url: current.clean }).then(function (job) {
+            var jid = job.job_id;
+            if (!jid) throw new Error("Server se job nahi mila. Dobara try karo.");
+            if (job.qualities && job.qualities.length) qualitiesCount = job.qualities.length;
+            var start;
+            if (job.status === "choose") {
+              var idx = index;
+              if (idx < 0 || idx >= qualitiesCount) idx = Math.max(0, qualitiesCount - 1);
+              start = api("POST", "/jobs/" + jid + "/download/", { index: idx });
+            } else if (job.status === "failed") {
+              throw new Error(job.error || "Video nahi mili.");
+            } else {
+              start = Promise.resolve(job);
+            }
+            return start.then(function () { return pollJob(jid); });
+          });
+        }
+
+        function pollJob(jid) {
+          var deadline = Date.now() + 90000;
+          function step() {
+            return api("GET", "/jobs/" + jid + "/").then(function (s) {
+              if (s.status === "succeeded") return jid;
+              if (s.status === "failed") throw new Error(s.error || "Video taiyaar nahi ho saki.");
+              if (Date.now() > deadline) throw new Error("Server bohat slow hai — thodi der baad dobara try karo.");
+              setStatus("Video taiyaar ho rahi hai…");
+              return sleep(2500).then(step);
+            });
+          }
+          return step();
+        }
+
+        function fetchResultBlob(jid) {
+          return fetch(API + "/jobs/" + jid + "/result/").then(function (res) {
+            if (!res.ok) throw new Error("File download nahi ho saki (error " + res.status + ").");
+            return res.blob();
+          });
+        }
+
+        function showPreview(blob, qualityLabel) {
+          if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+          blobUrl = URL.createObjectURL(blob);
+          previewVideo.src = blobUrl;
+          var name = "hashim-moj-" + (current.id || "video") + "-" + qualityLabel + ".mp4";
+          saveBtn.setAttribute("href", blobUrl);
+          saveBtn.setAttribute("download", name);
+          savedNote.classList.remove("show");
+          previewBox.classList.add("show");
+          previewBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        function downloadQuality(index, label) {
+          if (!current || busy) return;
+          setBusy(true);
+          setError("");
+          previewBox.classList.remove("show");
+          setStatus("Video dhoondh rahe hain…");
+          runJob(index)
+            .then(function (jid) {
+              setStatus("Download ho rahi hai…");
+              return fetchResultBlob(jid);
+            })
+            .then(function (blob) {
+              setStatus("");
+              showPreview(blob, label);
+            })
+            .catch(function (err) {
+              setStatus("");
+              setError(friendlyError(err));
+            })
+            .then(function () { setBusy(false); });
+        }
+
+        function friendlyError(err) {
+          var msg = (err && err.message) || "";
+          if (/not a public Moj link/i.test(msg) || (err && err.httpStatus === 400)) {
+            return "Ye link nahi chala. Moj app mein video khol kar Share → Copy Link se asal link lao — chhota (short) link yahan kaam nahi karta.";
+          }
+          if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+            return "Internet ya server ka masla hai. Apna net check karke dobara try karo.";
+          }
+          return msg || "Kuch ghalat ho gaya. Dobara try karo.";
+        }
+
+        fetchBtn.addEventListener("click", function () {
+          if (busy) return;
+          var parsed = parseMoj(linkInput.value);
+          setError("");
+          resultCard.classList.remove("show");
+          previewBox.classList.remove("show");
+          if (!parsed) {
+            setError("Pehle Moj video ka link paste karo.");
+            linkInput.focus();
+            return;
+          }
+          if (parsed.notMoj) {
+            setError("Ye Moj ka link nahi lagta. Moj app se kisi video ka link copy karke lao.");
+            return;
+          }
+          current = parsed;
+          setBusy(true);
+          setStatus("Link check ho raha hai…");
+          // Pehle aik job bana kar sirf check karte hain ke link asal hai aur
+          // kitni files maujood hain — download quality button se hoga.
+          api("POST", "/jobs/", { url: current.clean })
+            .then(function (job) {
+              if (job.status === "failed") throw new Error(job.error || "Video nahi mili.");
+              qualitiesCount = (job.qualities && job.qualities.length) || 0;
+              setStatus("");
+              var who = current.handle ? " (@" + current.handle + ")" : "";
+              resultSub.textContent = "Video" + who + " mil gayi — apni pasand ki quality chuno, dono bina watermark hain.";
+              sdBtn.style.display = (qualitiesCount > SD_INDEX) ? "" : "none";
+              resultCard.classList.add("show");
+              resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            })
+            .catch(function (err) {
+              setStatus("");
+              setError(friendlyError(err));
+            })
+            .then(function () { setBusy(false); });
+        });
+
+        hdBtn.addEventListener("click", function () { downloadQuality(HD_INDEX, "hd"); });
+        sdBtn.addEventListener("click", function () { downloadQuality(SD_INDEX, "sd"); });
+
+        saveBtn.addEventListener("click", function () {
+          savedNote.classList.add("show");
+        });
+
+        resetBtn.addEventListener("click", function () {
+          if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+          previewVideo.removeAttribute("src");
+          previewVideo.load();
+          previewBox.classList.remove("show");
+          resultCard.classList.remove("show");
+          linkInput.value = "";
+          current = null;
+          linkInput.focus();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        pasteBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then(function (t) {
+              if (t) { linkInput.value = t; setError(""); }
+              else { linkInput.focus(); }
+            }).catch(function () { linkInput.focus(); });
+          } else {
+            linkInput.focus();
+          }
+        });
+
+        linkInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); fetchBtn.click(); }
+        });
+
+        // WhatsApp channel popup — khulne ke 1.5s baad, sirf is visit ke liye.
+        var waPopup = document.getElementById("waPopup");
+        var waTimer = setTimeout(function () { waPopup.classList.add("show"); }, 1500);
+        document.getElementById("waClose").addEventListener("click", function () {
+          clearTimeout(waTimer);
+          waPopup.classList.remove("show");
+        });
+        waPopup.addEventListener("click", function (e) {
+          if (e.target === waPopup) waPopup.classList.remove("show");
+        });
+      })();
+    </script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}</script>
+  </body>
+</html>

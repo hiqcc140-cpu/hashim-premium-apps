@@ -1,0 +1,31 @@
+{
+  "name": "Moj Video Downloader",
+  "short_name": "MojSave",
+  "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/moj-downloader/",
+  "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/moj-downloader/",
+  "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/moj-downloader/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f0",
+  "theme_color": "#f5b800",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

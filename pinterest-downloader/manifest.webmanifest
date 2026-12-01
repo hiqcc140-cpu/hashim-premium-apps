@@ -1,7 +1,7 @@
 {
-  "name": "Pinterest Video Downloader",
-  "short_name": "Pinterest DL",
-  "description": "Pinterest video aur photo downloader \u2014 Developed by Muhammad Hashim",
+  "name": "Pin Saver Pro",
+  "short_name": "Pin Saver",
+  "description": "Pin Saver Pro — Pinterest video aur photo downloader — Developed by Muhammad Hashim",
   "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/pinterest-downloader/",
   "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/pinterest-downloader/",
   "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/pinterest-downloader/",

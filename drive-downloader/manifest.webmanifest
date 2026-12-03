@@ -1,0 +1,32 @@
+{
+  "name": "Drive Saver Pro",
+  "short_name": "DriveSaver",
+  "description": "Google Drive video downloader \u2014 paste a Drive link, preview and download.",
+  "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/drive-downloader/",
+  "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/drive-downloader/",
+  "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/drive-downloader/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6f4",
+  "theme_color": "#178a4c",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

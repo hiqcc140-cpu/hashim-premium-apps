@@ -4,10 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#2456c8" />
-    <link rel="icon" href="icon-192.png" />
-    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="icon" href="data:," />
     <title>Smart School</title>
     <style>
       :root {
@@ -83,15 +80,17 @@
         display: flex; align-items: center; gap: 10px;
         padding: 12px 0 10px;
       }
-      .topbar .back {
+      .topbar .back, .topbar .logout {
         border: 1px solid var(--line); background: var(--surface);
         border-radius: 999px; padding: 8px 14px; font-weight: 600;
         display: inline-flex; align-items: center; gap: 6px; min-height: 2.5rem;
         transition: transform 0.12s ease;
       }
-      .topbar .back:active { transform: scale(0.96); }
+      .topbar .back:active, .topbar .logout:active { transform: scale(0.96); }
+      .topbar .logout { color: var(--red); margin-left: auto; }
       .topbar h2 { margin: 0; font-size: 1.25rem; }
       .topbar .who { margin-left: auto; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+      .topbar .who + .logout { margin-left: 0; }
 
       /* ---------- Screens & animation ---------- */
       .screen { display: none; }
@@ -177,16 +176,25 @@
       .badge.pending { background: var(--gold-soft); color: var(--gold); }
       .badge.approved { background: var(--green-soft); color: var(--green); }
       .badge.rejected { background: var(--red-soft); color: var(--red); }
+      .badge.teacher { background: var(--brand-soft); color: var(--brand); }
+      .badge.student { background: var(--green-soft); color: var(--green); }
       .empty { color: var(--muted); text-align: center; padding: 18px 8px; font-size: 0.92rem; }
+      .staff-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 0.93rem; }
+      .staff-row:last-child { border-bottom: 0; }
+      .staff-row .meta { color: var(--muted); font-size: 0.83rem; }
 
       /* ---------- Forms ---------- */
       label.f { display: block; font-size: 0.85rem; font-weight: 700; margin: 12px 0 6px; }
       label.f:first-of-type { margin-top: 0; }
-      input[type="text"], textarea, select {
+      input[type="text"], input[type="email"], input[type="password"], textarea, select {
         width: 100%; border: 1px solid var(--line); border-radius: 12px;
         background: var(--surface); padding: 11px 13px; min-height: 2.75rem;
       }
       textarea { resize: vertical; min-height: 84px; }
+      .form-err { color: var(--red); font-size: 0.88rem; font-weight: 600; margin: 10px 0 0; min-height: 1.1em; }
+      .form-ok { color: var(--green); font-size: 0.88rem; font-weight: 600; margin: 10px 0 0; }
+      .hint { color: var(--muted); font-size: 0.83rem; line-height: 1.55; margin: 12px 0 0; }
+      .hint b { color: var(--ink); }
       .lang-toggle { display: flex; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px; }
       .lang-toggle button {
         flex: 1; border: 0; border-radius: 9px; background: transparent;
@@ -222,9 +230,15 @@
       .pa button.a-on { background: var(--red); color: #fff; }
       .mark-summary { color: var(--muted); font-size: 0.88rem; margin: 12px 2px 0; }
       .teacher-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+      .hw-check-row { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-top: 10px; }
+      .hw-check-row .row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .hw-check-row .meta { color: var(--muted); font-size: 0.85rem; line-height: 1.55; }
+      .hw-check-row .acts { margin-top: 11px; }
+      .hw-check-row .acts .btn { width: 100%; }
 
       /* ---------- Student ---------- */
-      .me-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .me-name-big { font-size: 1.25rem; font-weight: 800; margin: 0; }
+      .me-sub { color: var(--muted); font-size: 0.88rem; margin: 3px 0 0; }
       .big-pct { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
       .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--line); }
       .hist-row:last-child { border-bottom: 0; }
@@ -247,6 +261,7 @@
       .hw-row .hw-t b { display: block; }
       .hw-row .hw-t span { color: var(--muted); font-size: 0.83rem; }
       .hw-row.done .hw-t b { text-decoration: line-through; color: var(--muted); }
+      .hw-checked-tag { font-size: 0.75rem; font-weight: 800; color: var(--green); white-space: nowrap; }
       .notice { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-top: 10px; }
       .notice b { display: block; margin-bottom: 3px; }
       .notice p { margin: 0; color: var(--ink); font-size: 0.93rem; line-height: 1.55; }
@@ -308,7 +323,9 @@
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       }
     </style>
-  </head>
+  <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
   <body>
     <div class="wrap">
 
@@ -325,30 +342,69 @@
         <div class="role-list">
           <button class="role-card rise" data-role="principal">
             <span class="role-ic p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg></span>
-            <span><h3>Principal</h3><p>Live stats, attendance approval, notices</p></span>
+            <span><h3>Principal</h3><p>Login — stats, account &amp; attendance approvals, add teachers</p></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
           <button class="role-card rise" data-role="teacher">
             <span class="role-ic t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
-            <span><h3>Teacher</h3><p>1-tap class attendance</p></span>
+            <span><h3>Teacher</h3><p>Login — attendance, admit students, check homework</p></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
           <button class="role-card rise" data-role="student">
             <span class="role-ic s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg></span>
-            <span><h3>Student</h3><p>Homework, attendance, notices, AI Teacher</p></span>
+            <span><h3>Student</h3><p>Login — homework, attendance, notices, AI Teacher</p></span>
             <span class="chev" aria-hidden="true">›</span>
           </button>
         </div>
 
-        <p class="demo-note">Demo on a single phone — Principal, Teacher and Student share data on this same phone. Real multi-phone sync needs a server.</p>
+        <p class="demo-note">Har role ka apna login hai. Teachers aur students apni email se register karte hain — Principal approve kare to hi login hota hai. Demo ek hi phone par chalta hai; alag-alag phones par asal sync ke liye server chahiye hota hai.</p>
+      </section>
+
+      <!-- ============ LOGIN / REGISTER ============ -->
+      <section class="screen" id="screen-login">
+        <div class="topbar">
+          <button class="back" data-back>‹ Roles</button>
+          <h2 id="login-title">Login</h2>
+        </div>
+
+        <div class="card">
+          <h3 id="login-card-title">Login</h3>
+          <label class="f" for="login-email">Email</label>
+          <input type="email" id="login-email" placeholder="your@email.com" autocomplete="off" />
+          <label class="f" for="login-pass">Password</label>
+          <input type="password" id="login-pass" placeholder="Password" autocomplete="off" />
+          <p class="form-err" id="login-error"></p>
+          <button class="btn block" id="login-btn" style="margin-top:12px">Login</button>
+          <p class="hint" id="login-hint"></p>
+        </div>
+
+        <div class="card" id="register-card">
+          <h3 id="register-title">Register</h3>
+          <label class="f" for="reg-name">Full name</label>
+          <input type="text" id="reg-name" placeholder="e.g. Ali Raza" autocomplete="off" />
+          <label class="f" for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="your@email.com" autocomplete="off" />
+          <label class="f" for="reg-pass">Password</label>
+          <input type="password" id="reg-pass" placeholder="Choose a password" autocomplete="off" />
+          <label class="f" for="reg-class">Class</label>
+          <select id="reg-class">
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+          </select>
+          <p class="form-err" id="reg-error"></p>
+          <p class="form-ok" id="reg-ok" style="display:none"></p>
+          <button class="btn block" id="reg-btn" style="margin-top:12px">Register — Approval ke liye bhejo</button>
+          <p class="hint">Registration ke baad Principal aap ki email approve karega. Approval ke baad hi isi email aur password se login hoga.</p>
+        </div>
       </section>
 
       <!-- ============ PRINCIPAL ============ -->
       <section class="screen" id="screen-principal">
         <div class="topbar">
-          <button class="back" data-back>‹ Roles</button>
           <h2>Principal</h2>
           <span class="who">Dashboard</span>
+          <button class="logout" data-logout>Logout</button>
         </div>
 
         <div class="stats">
@@ -361,9 +417,35 @@
           <div class="stat"><div class="num" id="st-notices">0</div><div class="lbl">Notices Sent</div></div>
         </div>
 
+        <h3 class="sec-label">Account Approvals <span id="approval-count"></span></h3>
+        <div class="card">
+          <p class="hint" style="margin:0 0 4px">Teachers aur students jo email se register karte hain, wo yahan aate hain. Approve karne ke baad hi wo login kar sakte hain.</p>
+          <div id="approval-list"></div>
+        </div>
+
         <h3 class="sec-label">Attendance Approval</h3>
         <div class="card">
           <div id="queue-list"></div>
+        </div>
+
+        <h3 class="sec-label">Add New Teacher</h3>
+        <div class="card">
+          <label class="f" for="nt-name">Teacher name</label>
+          <input type="text" id="nt-name" placeholder="e.g. Sir Imran Ali" autocomplete="off" />
+          <label class="f" for="nt-email">Teacher email</label>
+          <input type="email" id="nt-email" placeholder="teacher@email.com" autocomplete="off" />
+          <label class="f" for="nt-pass">Password (teacher ke liye)</label>
+          <input type="text" id="nt-pass" placeholder="e.g. teacher123" autocomplete="off" />
+          <label class="f" for="nt-class">Class</label>
+          <select id="nt-class">
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+          </select>
+          <p class="form-err" id="nt-error"></p>
+          <button class="btn block" id="nt-btn" style="margin-top:12px">Add Teacher</button>
+          <p class="hint">Yahan se add kiya gaya teacher foran approved hota hai — wo apni email aur is password se login kar sakta hai.</p>
+          <div id="teacher-list" style="margin-top:8px"></div>
         </div>
 
         <h3 class="sec-label">Send a School Notice</h3>
@@ -384,9 +466,9 @@
       <!-- ============ TEACHER ============ -->
       <section class="screen" id="screen-teacher">
         <div class="topbar">
-          <button class="back" data-back>‹ Roles</button>
           <h2>Teacher</h2>
-          <span class="who">Attendance</span>
+          <span class="who" id="teacher-who"></span>
+          <button class="logout" data-logout>Logout</button>
         </div>
 
         <div class="class-tabs" id="class-tabs">
@@ -404,31 +486,51 @@
             <button class="btn" id="submit-att">Submit Attendance</button>
           </div>
         </div>
+
+        <h3 class="sec-label">Admit New Student</h3>
+        <div class="card">
+          <label class="f" for="ns-name">Student name</label>
+          <input type="text" id="ns-name" placeholder="e.g. Omar Farooq" autocomplete="off" />
+          <label class="f" for="ns-email">Student email (login ke liye)</label>
+          <input type="email" id="ns-email" placeholder="student@email.com" autocomplete="off" />
+          <label class="f" for="ns-pass">Password (student ke liye)</label>
+          <input type="text" id="ns-pass" placeholder="e.g. student123" autocomplete="off" />
+          <label class="f" for="ns-class">Class</label>
+          <select id="ns-class">
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+          </select>
+          <p class="form-err" id="ns-error"></p>
+          <button class="btn block" id="ns-btn" style="margin-top:12px">Admit Student</button>
+          <p class="hint">Naya student foran class list mein aa jayega aur apni email se login kar sakega — teacher ke admit karne par dobara approval nahi chahiye.</p>
+        </div>
+
+        <h3 class="sec-label">Homework — Assign &amp; Check</h3>
+        <div class="card">
+          <label class="f" for="hw-subject">Subject</label>
+          <input type="text" id="hw-subject" placeholder="e.g. Mathematics" autocomplete="off" />
+          <label class="f" for="hw-text">Homework</label>
+          <textarea id="hw-text" placeholder="Write the homework…"></textarea>
+          <label class="f" for="hw-due">Due</label>
+          <input type="text" id="hw-due" placeholder="e.g. Tomorrow" autocomplete="off" />
+          <p class="form-err" id="hw-error"></p>
+          <button class="btn block" id="hw-add" style="margin-top:12px">Assign Homework</button>
+          <div id="hw-check-list" style="margin-top:6px"></div>
+        </div>
       </section>
 
       <!-- ============ STUDENT ============ -->
       <section class="screen" id="screen-student">
         <div class="topbar">
-          <button class="back" data-back>‹ Roles</button>
           <h2>Student</h2>
           <span class="who" id="me-who"></span>
+          <button class="logout" data-logout>Logout</button>
         </div>
 
         <div class="card">
-          <div class="me-row">
-            <div>
-              <label class="f" for="me-class">My class</label>
-              <select id="me-class">
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-              </select>
-            </div>
-            <div>
-              <label class="f" for="me-name">My name</label>
-              <select id="me-name"></select>
-            </div>
-          </div>
+          <p class="me-name-big" id="me-name-big"></p>
+          <p class="me-sub" id="me-sub"></p>
         </div>
 
         <div class="card">
@@ -492,6 +594,8 @@
     <script>
       "use strict";
       var STORE_KEY = "smartschool_v1";
+      var PRINCIPAL_EMAIL = "principal@smartschool.edu";
+      var PRINCIPAL_PASS = "principal123";
 
       function todayKey(offset) {
         var d = new Date();
@@ -503,6 +607,32 @@
         return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
       }
       function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function normEmail(e) { return (e || "").trim().toLowerCase(); }
+
+      function seedTeachers() {
+        return [
+          { name: "Sir Imran Ali", cls: "6", email: "teacher@smartschool.edu" },
+          { name: "Miss Ayesha Khan", cls: "6", email: "" },
+          { name: "Sir Bilal Hussain", cls: "6", email: "" },
+          { name: "Miss Fatima Zahra", cls: "6", email: "" },
+          { name: "Sir Usman Ghani", cls: "7", email: "" },
+          { name: "Miss Maryam Nawaz", cls: "7", email: "" },
+          { name: "Sir Hassan Raza", cls: "7", email: "" },
+          { name: "Miss Zainab Tariq", cls: "7", email: "" },
+          { name: "Sir Ahmed Nawaz", cls: "8", email: "" },
+          { name: "Miss Sana Iqbal", cls: "8", email: "" },
+          { name: "Sir Danish Ali", cls: "8", email: "" },
+          { name: "Miss Hira Aslam", cls: "8", email: "" }
+        ];
+      }
+      function seedAccounts() {
+        return [
+          { id: uid() + "a1", role: "teacher", name: "Sir Imran Ali", email: "teacher@smartschool.edu", pass: "teacher123", cls: "6", status: "approved" },
+          { id: uid() + "a2", role: "student", name: "Ahmed Raza", email: "ahmed@smartschool.edu", pass: "student123", cls: "6", status: "approved" },
+          { id: uid() + "a3", role: "teacher", name: "Miss Noor Fatima", email: "noor@smartschool.edu", pass: "teacher123", cls: "7", status: "pending" },
+          { id: uid() + "a4", role: "student", name: "Omar Farooq", email: "omar@smartschool.edu", pass: "student123", cls: "6", status: "pending" }
+        ];
+      }
 
       function seedData() {
         var classes = {
@@ -527,27 +657,41 @@
         });
         return {
           classes: classes,
-          teacherCount: 12,
+          teachers: seedTeachers(),
+          accounts: seedAccounts(),
+          session: null,
           submissions: submissions,
           notices: [
             { id: uid() + "n1", title: "Welcome to Smart School", body: "Assalam-o-Alaikum! Our school now uses the Smart School app. Students can check homework, attendance and notices here every day.", lang: "en", date: todayKey(1) },
             { id: uid() + "n2", title: "اسکول کا نیا وقت", body: "محترم والدین! پیر سے اسکول صبح 8:00 بجے شروع ہوگا۔ براہ کرم بچوں کو وقت پر بھیجیں۔ شکریہ", lang: "ur", date: todayKey(0) }
           ],
           homework: [
-            { id: uid() + "h1", subject: "Mathematics", text: "Exercise 4.2 — Questions 1 to 8", due: "Tomorrow", cls: "all", done: false },
-            { id: uid() + "h2", subject: "English", text: "Write an essay: 'My Best Friend' (150 words)", due: "Tomorrow", cls: "all", done: false },
-            { id: uid() + "h3", subject: "Science", text: "Draw and label the water cycle diagram", due: "Friday", cls: "all", done: false },
-            { id: uid() + "h4", subject: "Urdu", text: "سبق نمبر 5 کے مشکل الفاظ کے معنی لکھیں", due: "Friday", cls: "all", done: false }
+            { id: uid() + "h1", subject: "Mathematics", text: "Exercise 4.2 — Questions 1 to 8", due: "Tomorrow", cls: "all", doneBy: {}, checked: false },
+            { id: uid() + "h2", subject: "English", text: "Write an essay: 'My Best Friend' (150 words)", due: "Tomorrow", cls: "all", doneBy: {}, checked: false },
+            { id: uid() + "h3", subject: "Science", text: "Draw and label the water cycle diagram", due: "Friday", cls: "all", doneBy: {}, checked: false },
+            { id: uid() + "h4", subject: "Urdu", text: "سبق نمبر 5 کے مشکل الفاظ کے معنی لکھیں", due: "Friday", cls: "all", doneBy: {}, checked: false }
           ],
           me: { cls: "6", name: classes["6"][0] }
         };
       }
 
+      function ensureShape(db) {
+        if (!db.teachers) db.teachers = seedTeachers();
+        if (!db.accounts) db.accounts = seedAccounts();
+        if (!("session" in db)) db.session = null;
+        if (db.teacherCount != null) delete db.teacherCount;
+        (db.homework || []).forEach(function (h) {
+          if (!h.doneBy) { h.doneBy = {}; if (h.done) h.doneBy[db.me ? db.me.name : ""] = true; delete h.done; }
+          if (h.checked == null) h.checked = false;
+        });
+        return db;
+      }
+
       var DB;
       try {
         var raw = localStorage.getItem(STORE_KEY);
-        DB = raw ? JSON.parse(raw) : seedData();
-        if (!raw) save();
+        DB = raw ? ensureShape(JSON.parse(raw)) : seedData();
+        save();
       } catch (e) { DB = seedData(); }
       function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {} }
 
@@ -586,7 +730,17 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
       }
+      function findAccount(email) {
+        email = normEmail(email);
+        return DB.accounts.filter(function (a) { return a.email === email; })[0] || null;
+      }
+      function session() { return DB.session; }
+
       function showScreen(name) {
+        // Guard: dashboards need a matching login
+        if (name === "principal" || name === "teacher" || name === "student") {
+          if (!DB.session || DB.session.role !== name) { openLogin(name); return; }
+        }
         var screens = document.querySelectorAll(".screen");
         for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
         var el = $("screen-" + name);
@@ -597,15 +751,110 @@
         if (name === "principal") renderPrincipal();
         if (name === "teacher") renderTeacher();
         if (name === "student") renderStudent();
+        if (name === "login") renderLogin();
       }
 
       /* ---------- Navigation ---------- */
       var roleCards = document.querySelectorAll("[data-role]");
       roleCards.forEach(function (c) {
-        c.addEventListener("click", function () { showScreen(c.getAttribute("data-role")); });
+        c.addEventListener("click", function () {
+          var role = c.getAttribute("data-role");
+          if (DB.session && DB.session.role === role) showScreen(role);
+          else openLogin(role);
+        });
       });
       document.querySelectorAll("[data-back]").forEach(function (b) {
         b.addEventListener("click", function () { showScreen("home"); });
+      });
+      document.querySelectorAll("[data-logout]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          DB.session = null;
+          save();
+          toast("Logged out");
+          showScreen("home");
+        });
+      });
+
+      /* ---------- Login / Register ---------- */
+      var loginRole = "principal";
+      var ROLE_LABEL = { principal: "Principal", teacher: "Teacher", student: "Student" };
+      function openLogin(role) {
+        loginRole = role;
+        showScreen("login");
+      }
+      function renderLogin() {
+        $("login-title").textContent = ROLE_LABEL[loginRole] + " Login";
+        $("login-card-title").textContent = ROLE_LABEL[loginRole] + " Login";
+        $("login-error").textContent = "";
+        $("reg-error").textContent = "";
+        $("reg-ok").style.display = "none";
+        var hint = "";
+        if (loginRole === "principal") {
+          hint = "Demo Principal login — Email: <b>" + PRINCIPAL_EMAIL + "</b> · Password: <b>" + PRINCIPAL_PASS + "</b>";
+          $("register-card").style.display = "none";
+        } else if (loginRole === "teacher") {
+          hint = "Demo Teacher login — Email: <b>teacher@smartschool.edu</b> · Password: <b>teacher123</b><br>Naye teacher pehle neeche register karein — Principal approve kare to login hoga.";
+          $("register-card").style.display = "";
+          $("register-title").textContent = "New Teacher — Register";
+          $("reg-btn").textContent = "Register — Approval ke liye bhejo";
+        } else {
+          hint = "Demo Student login — Email: <b>ahmed@smartschool.edu</b> · Password: <b>student123</b><br>Naye student pehle neeche register karein — Principal approve kare to login hoga.";
+          $("register-card").style.display = "";
+          $("register-title").textContent = "New Student — Register";
+          $("reg-btn").textContent = "Register — Approval ke liye bhejo";
+        }
+        $("login-hint").innerHTML = hint;
+      }
+      $("login-btn").addEventListener("click", function () {
+        var email = normEmail($("login-email").value);
+        var pass = $("login-pass").value;
+        var err = $("login-error");
+        err.textContent = "";
+        if (!email || !pass) { err.textContent = "Email aur password dono likho."; return; }
+        if (loginRole === "principal") {
+          if (email === PRINCIPAL_EMAIL && pass === PRINCIPAL_PASS) {
+            DB.session = { role: "principal", name: "Principal", email: email };
+            save();
+            $("login-pass").value = "";
+            toast("Welcome, Principal");
+            showScreen("principal");
+          } else {
+            err.textContent = "Galat email ya password. Demo login neeche diya hai.";
+          }
+          return;
+        }
+        var acct = findAccount(email);
+        if (!acct || acct.role !== loginRole) { err.textContent = "Is email ka koi " + ROLE_LABEL[loginRole] + " account nahi. Pehle register karo."; return; }
+        if (acct.status === "pending") { err.textContent = "Aap ka account abhi Principal ke approval ka intezaar kar raha hai."; return; }
+        if (acct.status === "rejected") { err.textContent = "Aap ki registration Principal ne reject kar di hai."; return; }
+        if (acct.pass !== pass) { err.textContent = "Galat password. Dobara try karo."; return; }
+        DB.session = { role: acct.role, name: acct.name, email: acct.email };
+        if (acct.role === "student") DB.me = { cls: acct.cls, name: acct.name };
+        save();
+        $("login-pass").value = "";
+        toast("Welcome, " + acct.name.split(" ").slice(-1)[0]);
+        showScreen(acct.role);
+      });
+      $("login-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("login-btn").click(); });
+      $("reg-btn").addEventListener("click", function () {
+        var name = $("reg-name").value.trim();
+        var email = normEmail($("reg-email").value);
+        var pass = $("reg-pass").value;
+        var cls = $("reg-class").value;
+        var err = $("reg-error");
+        var ok = $("reg-ok");
+        err.textContent = "";
+        ok.style.display = "none";
+        if (!name || !email || !pass) { err.textContent = "Naam, email aur password — teeno zaroori hain."; return; }
+        if (email.indexOf("@") === -1 || email.indexOf(".") === -1) { err.textContent = "Sahi email likho."; return; }
+        if (pass.length < 4) { err.textContent = "Password kam az kam 4 characters ka ho."; return; }
+        if (email === PRINCIPAL_EMAIL || findAccount(email)) { err.textContent = "Ye email pehle se registered hai. Login karo."; return; }
+        DB.accounts.push({ id: uid(), role: loginRole, name: name, email: email, pass: pass, cls: cls, status: "pending" });
+        save();
+        $("reg-name").value = ""; $("reg-email").value = ""; $("reg-pass").value = "";
+        ok.textContent = "Registration bhej di gayi hai. Principal approve karega to isi email aur password se login ho jayega.";
+        ok.style.display = "";
+        toast("Registration sent — approval pending");
       });
 
       /* ---------- Principal ---------- */
@@ -618,7 +867,7 @@
       function renderPrincipal() {
         var totalStudents = Object.keys(DB.classes).reduce(function (s, k) { return s + DB.classes[k].length; }, 0);
         $("st-students").textContent = totalStudents;
-        $("st-teachers").textContent = DB.teacherCount;
+        $("st-teachers").textContent = DB.teachers.length;
         $("st-notices").textContent = DB.notices.length;
 
         var todayApproved = DB.submissions.filter(function (s) { return s.date === todayKey(0) && s.status === "approved"; });
@@ -634,6 +883,9 @@
           $("st-att").textContent = "—";
           $("st-att-bar").style.width = "0%";
         }
+
+        renderApprovals();
+        renderTeacherList();
 
         var list = $("queue-list");
         list.innerHTML = "";
@@ -669,6 +921,78 @@
           });
         });
       }
+
+      function renderApprovals() {
+        var pending = DB.accounts.filter(function (a) { return a.status === "pending"; });
+        $("approval-count").textContent = pending.length ? "(" + pending.length + " pending)" : "";
+        var list = $("approval-list");
+        list.innerHTML = "";
+        if (!pending.length) { list.innerHTML = '<p class="empty">No pending registrations. Naye teacher / student register karein to yahan aayenge.</p>'; return; }
+        pending.forEach(function (a) {
+          var item = document.createElement("div");
+          item.className = "queue-item";
+          item.innerHTML = '<div class="row"><span class="cls"></span>' +
+            '<span class="badge ' + a.role + '">' + a.role + '</span>' +
+            '<span class="badge pending">pending</span></div>' +
+            '<div class="row" style="margin-top:4px;"><span class="meta"></span></div>' +
+            '<div class="acts"><button class="btn approve" data-aact="approve">Approve</button>' +
+            '<button class="btn reject" data-aact="reject">Reject</button></div>';
+          item.querySelector(".cls").textContent = a.name;
+          item.querySelector(".meta").textContent = a.email + " · Class " + a.cls;
+          item.querySelectorAll("[data-aact]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var approve = btn.getAttribute("data-aact") === "approve";
+              a.status = approve ? "approved" : "rejected";
+              if (approve && a.role === "student") {
+                if (DB.classes[a.cls].indexOf(a.name) === -1) DB.classes[a.cls].push(a.name);
+              }
+              if (approve && a.role === "teacher") {
+                var exists = DB.teachers.some(function (t) { return t.email && t.email === a.email; });
+                if (!exists) DB.teachers.push({ name: a.name, cls: a.cls, email: a.email });
+              }
+              save();
+              toast(approve ? a.name + " approved — ab login kar sakte hain" : a.name + " rejected");
+              renderPrincipal();
+            });
+          });
+          list.appendChild(item);
+        });
+      }
+
+      function renderTeacherList() {
+        var box = $("teacher-list");
+        box.innerHTML = "";
+        DB.teachers.forEach(function (t) {
+          var row = document.createElement("div");
+          row.className = "staff-row";
+          var left = document.createElement("span");
+          left.textContent = t.name;
+          var right = document.createElement("span");
+          right.className = "meta";
+          right.textContent = "Class " + t.cls + (t.email ? " · " + t.email : "");
+          row.appendChild(left);
+          row.appendChild(right);
+          box.appendChild(row);
+        });
+      }
+
+      $("nt-btn").addEventListener("click", function () {
+        var name = $("nt-name").value.trim();
+        var email = normEmail($("nt-email").value);
+        var pass = $("nt-pass").value.trim() || "teacher123";
+        var cls = $("nt-class").value;
+        var err = $("nt-error");
+        err.textContent = "";
+        if (!name || !email) { err.textContent = "Teacher ka naam aur email dono likho."; return; }
+        if (email.indexOf("@") === -1 || email.indexOf(".") === -1) { err.textContent = "Sahi email likho."; return; }
+        if (email === PRINCIPAL_EMAIL || findAccount(email)) { err.textContent = "Ye email pehle se registered hai."; return; }
+        DB.teachers.push({ name: name, cls: cls, email: email });
+        DB.accounts.push({ id: uid(), role: "teacher", name: name, email: email, pass: pass, cls: cls, status: "approved" });
+        save();
+        $("nt-name").value = ""; $("nt-email").value = ""; $("nt-pass").value = "";
+        toast(name + " added — teacher ab login kar sakta hai");
+        renderPrincipal();
+      });
 
       var noticeLang = "en";
       $("notice-lang-toggle").querySelectorAll("button").forEach(function (b) {
@@ -707,6 +1031,15 @@
         });
       });
       function renderTeacher() {
+        var s = session();
+        $("teacher-who").textContent = s ? s.name : "";
+        var sAcct = s ? findAccount(s.email) : null;
+        if (sAcct && sAcct.cls && teacherClass !== sAcct.cls && !renderTeacher._init) {
+          teacherClass = sAcct.cls;
+          renderTeacher._init = true;
+          $("class-tabs").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-class") === teacherClass); });
+          resetMarks();
+        }
         $("att-heading").textContent = "Class " + teacherClass + " — Today";
         if (!Object.keys(marks).length) resetMarks();
         var list = $("stu-list");
@@ -732,6 +1065,8 @@
           list.appendChild(row);
         });
         paintSummary();
+        $("ns-class").value = teacherClass;
+        renderHomeworkCheck();
       }
       function paintSummary() {
         var names = Object.keys(marks);
@@ -744,50 +1079,99 @@
         toast("All marked present");
       });
       $("submit-att").addEventListener("click", function () {
-        var existing = DB.submissions.filter(function (s) {
-          return s.cls === teacherClass && s.date === todayKey(0) && s.status === "pending";
+        var s = session();
+        var existing = DB.submissions.filter(function (x) {
+          return x.cls === teacherClass && x.date === todayKey(0) && x.status === "pending";
         })[0];
-        if (existing) { existing.records = Object.assign({}, marks); }
+        if (existing) { existing.records = Object.assign({}, marks); existing.by = s ? s.name : "Class Teacher"; }
         else {
-          DB.submissions.push({ id: uid(), cls: teacherClass, date: todayKey(0), records: Object.assign({}, marks), status: "pending", by: "Class Teacher" });
+          DB.submissions.push({ id: uid(), cls: teacherClass, date: todayKey(0), records: Object.assign({}, marks), status: "pending", by: s ? s.name : "Class Teacher" });
         }
         save();
         toast("Submitted — waiting for Principal approval");
       });
 
-      /* ---------- Student ---------- */
-      function fillNameSelect() {
-        var sel = $("me-name");
-        sel.innerHTML = "";
-        DB.classes[DB.me.cls].forEach(function (n) {
-          var o = document.createElement("option");
-          o.value = n; o.textContent = n;
-          sel.appendChild(o);
-        });
-        sel.value = DB.me.name;
-        $("me-who").textContent = DB.me.name.split(" ")[0] + " · Class " + DB.me.cls;
-      }
-      $("me-class").addEventListener("change", function () {
-        DB.me.cls = this.value;
-        DB.me.name = DB.classes[DB.me.cls][0];
+      /* ----- Teacher: admit new student ----- */
+      $("ns-btn").addEventListener("click", function () {
+        var name = $("ns-name").value.trim();
+        var email = normEmail($("ns-email").value);
+        var pass = $("ns-pass").value.trim() || "student123";
+        var cls = $("ns-class").value;
+        var err = $("ns-error");
+        err.textContent = "";
+        if (!name) { err.textContent = "Student ka naam likho."; return; }
+        if (DB.classes[cls].indexOf(name) !== -1) { err.textContent = "Ye student pehle se Class " + cls + " mein hai."; return; }
+        if (email) {
+          if (email.indexOf("@") === -1 || email.indexOf(".") === -1) { err.textContent = "Sahi email likho, ya email khaali chhor do."; return; }
+          if (email === PRINCIPAL_EMAIL || findAccount(email)) { err.textContent = "Ye email pehle se registered hai."; return; }
+        }
+        DB.classes[cls].push(name);
+        if (email) DB.accounts.push({ id: uid(), role: "student", name: name, email: email, pass: pass, cls: cls, status: "approved" });
+        if (teacherClass === cls) resetMarks();
         save();
-        renderStudent();
+        $("ns-name").value = ""; $("ns-email").value = ""; $("ns-pass").value = "";
+        toast(name + " admitted to Class " + cls);
+        renderTeacher();
       });
-      $("me-name").addEventListener("change", function () {
-        DB.me.name = this.value;
-        save();
-        renderStudent();
-      });
-      function renderStudent() {
-        $("me-class").value = DB.me.cls;
-        fillNameSelect();
 
-        var mine = DB.submissions.filter(function (s) {
-          return s.status === "approved" && s.cls === DB.me.cls && (DB.me.name in s.records);
+      /* ----- Teacher: homework assign + check ----- */
+      $("hw-add").addEventListener("click", function () {
+        var subject = $("hw-subject").value.trim();
+        var text = $("hw-text").value.trim();
+        var due = $("hw-due").value.trim() || "Tomorrow";
+        var err = $("hw-error");
+        err.textContent = "";
+        if (!subject || !text) { err.textContent = "Subject aur homework dono likho."; return; }
+        DB.homework.unshift({ id: uid(), subject: subject, text: text, due: due, cls: teacherClass, doneBy: {}, checked: false });
+        save();
+        $("hw-subject").value = ""; $("hw-text").value = ""; $("hw-due").value = "";
+        toast("Homework assigned to Class " + teacherClass);
+        renderTeacher();
+      });
+      function renderHomeworkCheck() {
+        var box = $("hw-check-list");
+        box.innerHTML = "";
+        var items = DB.homework.filter(function (h) { return h.cls === "all" || h.cls === teacherClass; });
+        if (!items.length) { box.innerHTML = '<p class="empty">Class ' + teacherClass + ' ke liye koi homework nahi.</p>'; return; }
+        items.forEach(function (h) {
+          var roster = DB.classes[teacherClass];
+          var doneNames = roster.filter(function (n) { return h.doneBy && h.doneBy[n]; });
+          var row = document.createElement("div");
+          row.className = "hw-check-row";
+          row.innerHTML = '<div class="row"><span class="cls"></span>' +
+            (h.checked ? '<span class="badge approved">checked ✓</span>' : '<span class="badge pending">not checked</span>') + '</div>' +
+            '<div class="row" style="margin-top:4px;"><span class="meta"></span></div>' +
+            '<div class="acts"><button class="btn ' + (h.checked ? "ghost" : "approve") + '" type="button"></button></div>';
+          row.querySelector(".cls").textContent = h.subject + (h.cls === "all" ? " · All classes" : " · Class " + h.cls);
+          row.querySelector(".meta").textContent = h.text + " · Due: " + h.due + " — " +
+            doneNames.length + "/" + roster.length + " students done (Class " + teacherClass + ")" +
+            (doneNames.length ? ": " + doneNames.join(", ") : "");
+          var btn = row.querySelector(".acts .btn");
+          btn.textContent = h.checked ? "Checked ✓ — Undo" : "Mark Checked ✓";
+          btn.addEventListener("click", function () {
+            h.checked = !h.checked;
+            save();
+            toast(h.checked ? "Homework checked ✓" : "Check hata diya");
+            renderTeacher();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      /* ---------- Student ---------- */
+      function renderStudent() {
+        var s = session();
+        if (s) DB.me = { cls: (findAccount(s.email) || DB.me).cls || DB.me.cls, name: s.name };
+        $("me-who").textContent = DB.me.name.split(" ")[0] + " · Class " + DB.me.cls;
+        $("me-name-big").textContent = DB.me.name;
+        $("me-sub").textContent = "Class " + DB.me.cls + (s && s.email ? " · " + s.email : "");
+
+        var mine = DB.submissions.filter(function (x) {
+          return x.status === "approved" && x.cls === DB.me.cls && (DB.me.name in x.records);
         }).sort(function (a, b) { return b.date.localeCompare(a.date); });
 
         if (mine.length) {
-          var p = mine.filter(function (s) { return s.records[DB.me.name] === "P"; }).length;
+          var p = mine.filter(function (x) { return x.records[DB.me.name] === "P"; }).length;
           $("my-pct").textContent = Math.round((p / mine.length) * 100) + "%";
           $("my-count").textContent = p + " of " + mine.length + " days present";
         } else {
@@ -797,27 +1181,35 @@
         var hist = $("my-history");
         hist.innerHTML = "";
         if (!mine.length) hist.innerHTML = '<p class="empty">History will appear after the Principal approves attendance.</p>';
-        mine.slice(0, 6).forEach(function (s) {
+        mine.slice(0, 6).forEach(function (x) {
           var row = document.createElement("div");
           row.className = "hist-row";
-          var pres = s.records[DB.me.name] === "P";
-          row.innerHTML = '<span class="d">' + fmtDate(s.date) + '</span><span class="pill ' + (pres ? "p" : "a") + '">' + (pres ? "Present" : "Absent") + '</span>';
+          var pres = x.records[DB.me.name] === "P";
+          row.innerHTML = '<span class="d">' + fmtDate(x.date) + '</span><span class="pill ' + (pres ? "p" : "a") + '">' + (pres ? "Present" : "Absent") + '</span>';
           hist.appendChild(row);
         });
 
         var hw = $("hw-list");
         hw.innerHTML = "";
-        DB.homework.forEach(function (h) {
+        var myHw = DB.homework.filter(function (h) { return h.cls === "all" || h.cls === DB.me.cls; });
+        if (!myHw.length) hw.innerHTML = '<p class="empty">No homework yet.</p>';
+        myHw.forEach(function (h) {
+          if (!h.doneBy) h.doneBy = {};
+          var done = !!h.doneBy[DB.me.name];
           var row = document.createElement("div");
-          row.className = "hw-row" + (h.done ? " done" : "");
-          row.innerHTML = '<button type="button" class="hw-check' + (h.done ? " done" : "") + '" aria-label="Mark homework done">' +
+          row.className = "hw-row" + (done ? " done" : "");
+          row.innerHTML = '<button type="button" class="hw-check' + (done ? " done" : "") + '" aria-label="Mark homework done">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>' +
-            '<div class="hw-t"><b>' + h.subject + '</b><span>' + h.text + ' · Due: ' + h.due + '</span></div>';
+            '<div class="hw-t"><b></b><span></span></div>' +
+            (h.checked ? '<span class="hw-checked-tag">Teacher checked ✓</span>' : '');
+          row.querySelector("b").textContent = h.subject;
+          row.querySelector("span").textContent = h.text + " · Due: " + h.due;
           row.querySelector(".hw-check").addEventListener("click", function () {
-            h.done = !h.done;
+            if (h.doneBy[DB.me.name]) delete h.doneBy[DB.me.name];
+            else h.doneBy[DB.me.name] = true;
             save();
             renderStudent();
-            if (h.done) toast("Homework done — well done!");
+            if (h.doneBy[DB.me.name]) toast("Homework done — well done!");
           });
           hw.appendChild(row);
         });
@@ -887,6 +1279,15 @@
       $("ask-input").addEventListener("keydown", function (e) { if (e.key === "Enter") askAI(); });
       addMsg("Assalam-o-Alaikum! I am your AI Teacher (Demo). Pick a Class " + "6, 7 or 8 question below, or type your own.", "bot");
 
+      /* ---------- Restore session ---------- */
+      if (DB.session && DB.session.role) {
+        if (DB.session.role === "student") {
+          var acct = findAccount(DB.session.email);
+          if (acct) DB.me = { cls: acct.cls, name: acct.name };
+        }
+        showScreen(DB.session.role);
+      }
+
       /* ---------- Channel popup ---------- */
       var popupShown = false;
       setTimeout(function () {
@@ -907,12 +1308,6 @@
         p.setAttribute("aria-hidden", "true");
       });
     </script>
-      <script>
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () {});
-        });
-      }
-    </script>
+  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>

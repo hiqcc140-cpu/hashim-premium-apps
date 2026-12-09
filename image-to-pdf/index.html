@@ -883,9 +883,22 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   <div class="step-page" id="stepPage3" hidden>
     <button class="back-btn" id="backBtn3" type="button">← Back</button>
 
-  <!-- Success: plain finish — just Share and Download -->
+  <!-- Success: file name + first-page preview, then Share / Download / Create Another -->
   <div class="success" id="successBox">
     <svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15.5 27.5 22.5 34 37 18.5"/></svg>
+    <p class="big">Your PDF is ready!</p>
+    <div>
+      <span class="file-chip" id="fileChip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        <span class="fname2" id="fileChipName"></span>
+        <span class="fsize" id="fileChipSize"></span>
+      </span>
+    </div>
+    <div class="preview" id="previewBox" hidden>
+      <p class="p-label">Preview — first page</p>
+      <img class="first-page" id="previewImg" alt="Preview of the first page of your PDF" />
+      <div class="thumbs" id="previewThumbs"></div>
+    </div>
     <div class="success-actions">
       <button id="downloadBtn" class="btn-download" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
@@ -896,6 +909,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
         Share PDF
       </button>
     </div>
+    <button class="btn-again" id="againBtn" type="button">Create Another PDF</button>
   </div>
   </div><!-- /stepPage3 -->
 
@@ -1177,6 +1191,48 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   $("downloadBtn").addEventListener("click", downloadPdf);
   $("shareBtn").addEventListener("click", sharePdf);
 
+  /* ---------- step 3: fill in name chip + preview, then show ---------- */
+  function showSuccess(){
+    $("fileChipName").textContent = lastPdfName;
+    $("fileChipSize").textContent = fmtSize(lastPdfBlob ? lastPdfBlob.size : 0);
+    $("fileChip").classList.add("show");
+    var pv = $("previewBox"), th = $("previewThumbs");
+    th.innerHTML = "";
+    if(lastPagePreviews && lastPagePreviews.length){
+      $("previewImg").src = lastPagePreviews[0];
+      if(lastPagePreviews.length > 1){
+        lastPagePreviews.forEach(function(src, i){
+          var fig = document.createElement("figure");
+          var im = document.createElement("img");
+          im.src = src; im.alt = "";
+          var cap = document.createElement("figcaption");
+          cap.textContent = "Page " + (i + 1);
+          fig.appendChild(im); fig.appendChild(cap); th.appendChild(fig);
+        });
+      }
+      pv.hidden = false;
+    } else {
+      pv.hidden = true;
+    }
+    successBox.classList.add("show");
+  }
+
+  /* Create Another: wipe everything and go back to step 1, ready to start */
+  $("againBtn").addEventListener("click", function(){
+    images = [];
+    textInput.value = "";
+    textCount.textContent = "0 characters";
+    $("fileName").value = "";
+    lastPdfBlob = null;
+    lastPdfName = "";
+    lastPagePreviews = [];
+    if(lastPdfUrl){ try{ URL.revokeObjectURL(lastPdfUrl); }catch(e){} lastPdfUrl = null; }
+    successBox.classList.remove("show");
+    setMode(false);
+    render();
+    goToStep(1);
+  });
+
   /* ---------- segmented controls ---------- */
   function seg(id, cb){
     var el = $(id);
@@ -1300,7 +1356,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       lastPagePreviews = pagePreviews;
       if(lastPdfUrl){ try{ URL.revokeObjectURL(lastPdfUrl); }catch(e){} lastPdfUrl = null; }
       setGenBusy(false);
-      successBox.classList.add("show");
+      showSuccess();
       goToStep(3);
     }).catch(function(err){
       setGenBusy(false);
@@ -1343,6 +1399,23 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
     if(!textInput.value.trim()){ toast("Type or paste some text first"); textInput.focus(); return; }
     goToStep(2);
   });
+  /* Draw page 1 of a text PDF onto a canvas so step 3 can preview it —
+     the text flow has no source image to show, so the preview is rendered
+     from the generated PDF's own first page (same size, margin and lines). */
+  function renderTextPreview(lines, pageW, pageH){
+    var scale = 3; /* px per mm */
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.round(pageW * scale);
+    canvas.height = Math.round(pageH * scale);
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111111";
+    ctx.font = (12 * 25.4 / 72 * scale) + "px Helvetica, Arial, sans-serif";
+    ctx.textBaseline = "alphabetic";
+    lines.forEach(function(L){ ctx.fillText(L.text, 18 * scale, L.y * scale); });
+    return canvas.toDataURL("image/jpeg", 0.85);
+  }
   function generateTextPdf(clicked){
     var raw = textInput.value.replace(/\r\n?/g, "\n");
     if(!raw.trim()){ toast("Type or paste some text first"); goToStep(1); return; }
@@ -1360,11 +1433,15 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       doc.setFontSize(12);
       var margin = 18;
       var maxW = pageW - margin * 2, lineH = 7, y = margin, pages = 1;
+      var firstPageLines = [];
       raw.split("\n").forEach(function(para){
         var lines = para.trim() === "" ? [""] : doc.splitTextToSize(para, maxW);
         lines.forEach(function(line){
           if(y > pageH - margin){ doc.addPage(); pages++; y = margin; }
-          if(line) doc.text(line, margin, y);
+          if(line){
+            doc.text(line, margin, y);
+            if(pages === 1) firstPageLines.push({ text: line, y: y });
+          }
           y += lineH;
         });
       });
@@ -1372,9 +1449,10 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
       var tbase = ($("fileName").value || "").trim().replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "-").replace(/\.pdf$/i, "");
       if(!tbase) tbase = "Text-to-PDF";
       lastPdfName = uniquePdfName(tbase);
-      lastPagePreviews = [];
+      try{ lastPagePreviews = [renderTextPreview(firstPageLines, pageW, pageH)]; }
+      catch(e){ lastPagePreviews = []; }
       if(lastPdfUrl){ try{ URL.revokeObjectURL(lastPdfUrl); }catch(e){} lastPdfUrl = null; }
-      successBox.classList.add("show");
+      showSuccess();
       goToStep(3);
     }catch(err){
       toast("Something went wrong while creating the PDF — please try again");
@@ -1439,8 +1517,6 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
   render();
 })();
 </script>
-<script>
-if ('serviceWorker' in navigator) { window.addEventListener('load', function() { navigator.serviceWorker.register('./sw.js').catch(function(){}); }); }
-</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>

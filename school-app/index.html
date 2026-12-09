@@ -6,6 +6,9 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Smart School</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
       :root {
         --bg: #e9f0ec;
@@ -142,6 +145,14 @@
       .setup-banner p { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.55; opacity: 0.88; }
       .setup-banner .btn { background: var(--gold); color: #23180a; width: 100%; }
 
+      .update-note {
+        margin-top: 22px; padding: 16px 18px; border-radius: var(--radius);
+        background: var(--gold-soft); border: 1px solid var(--gold);
+        font-size: 0.9rem; line-height: 1.6;
+      }
+      .update-note b { display: block; font-size: 1rem; margin-bottom: 4px; }
+      .update-note p { margin: 0 0 12px; }
+
       .flow-note {
         margin-top: 22px; padding: 14px 16px; border-radius: 12px;
         background: var(--surface); border: 1px solid var(--line);
@@ -223,6 +234,7 @@
       .btn-google svg { width: 20px; height: 20px; flex: 0 0 auto; }
       .or-line { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.8rem; margin: 16px 0 2px; }
       .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+      .gate-acts { display: grid; gap: 10px; margin-top: 14px; }
 
       /* ---------- Queue / lists ---------- */
       .queue-item { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-top: 10px; }
@@ -239,12 +251,13 @@
       .badge.approved { background: var(--green-soft); color: var(--green); }
       .badge.rejected { background: var(--red-soft); color: var(--red); }
       .badge.teacher { background: var(--brand-soft); color: var(--brand); }
+      .badge.principal { background: var(--gold-soft); color: var(--gold); }
       .empty { color: var(--muted); text-align: center; padding: 18px 8px; font-size: 0.92rem; line-height: 1.55; }
 
       /* ---------- Forms ---------- */
       label.f { display: block; font-size: 0.85rem; font-weight: 700; margin: 12px 0 6px; }
       label.f:first-of-type { margin-top: 0; }
-      input[type="text"], input[type="email"], input[type="password"], input[type="tel"], textarea, select {
+      input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="date"], textarea, select {
         width: 100%; border: 1px solid var(--line); border-radius: 12px;
         background: var(--surface); padding: 11px 13px; min-height: 2.75rem;
       }
@@ -261,12 +274,6 @@
         display: inline-flex; align-items: center; min-height: 2.5rem;
       }
       .photo-pick input[type="file"] { display: none; }
-      .code-box {
-        background: var(--gold-soft); border: 1px dashed var(--gold); border-radius: 12px;
-        padding: 13px 14px; margin-top: 12px; font-size: 0.9rem; line-height: 1.6;
-      }
-      .code-box .the-code { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.35em; display: block; margin-top: 4px; }
-      .code-input { text-align: center; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.4em; }
       .lang-toggle { display: flex; background: var(--surface-2); border-radius: 12px; padding: 4px; gap: 4px; }
       .lang-toggle button {
         flex: 1; border: 0; border-radius: 9px; background: transparent;
@@ -393,7 +400,7 @@
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       }
     </style>
-  <link rel="manifest" href="manifest.webmanifest">
+    <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
   <body>
@@ -410,9 +417,15 @@
           <p class="tag">Principal · Teacher · Student — har role ka apna mehfooz login</p>
         </div>
 
+        <div class="update-note" id="update-note" style="display:none">
+          <b>Nayi update — ab asal Firebase login</b>
+          <p>Ab ye app Firebase par hai: Google se asal login hota hai, register karne par tumhari email par asal verification link jata hai, aur data tamam phones par sync hota hai. <b>Purana demo account nahi chalega</b> — wo sirf is phone par bana tha. Principal account dobara banao, phir sab pehle ki tarah chalega. Login aur sync ke liye internet zaroori hai.</p>
+          <button class="btn small" id="update-note-ok" type="button">Samajh gaya</button>
+        </div>
+
         <div class="setup-banner" id="setup-banner" style="display:none">
           <b>School Setup — pehla step</b>
-          <p>Abhi tak is school ka koi account nahi bana. Sab se pehle Principal apna account banaye ga — usi ke baad teachers register ho kar approval ke liye aa sakenge.</p>
+          <p>Abhi tak is school ka koi Principal account nahi bana. Sab se pehle Principal apna account banaye ga — usi ke baad teachers register ho kar approval ke liye aa sakenge.</p>
           <button class="btn" id="setup-open-btn" type="button">Principal Account Banao</button>
         </div>
 
@@ -436,10 +449,11 @@
 
         <div class="flow-note">
           <b>System kaise chalta hai:</b><br>
-          1 · Principal pehle apna account banata hai.<br>
-          2 · Naya teacher register karta hai → email verification code → request Principal ke paas jati hai.<br>
+          1 · Principal pehle School Setup se apna account banata hai — email/password ya Google se.<br>
+          2 · Naya teacher register karta hai → Firebase us ki email par asal <b>verification link</b> bhejta hai (number wala code nahi) → link par tap kar ke email verify hoti hai, phir request Principal ke paas jati hai.<br>
           3 · Principal approve kare to hi teacher login kar sakta hai — email aur password pata hon tab bhi approval ke baghair andar nahi ja sakta.<br>
-          4 · Students ka koi register nahi — teacher naye students ko add karta hai aur un ka login banata hai.
+          4 · Students ka koi register nahi — teacher naye students ko add karta hai aur un ka login banata hai.<br>
+          <b>Note:</b> Tamam data Firebase par save hota hai aur har phone par sync hota hai — ek phone par register hua teacher doosre phone par Principal ko nazar aata hai. Login aur sync ke liye <b>internet zaroori hai</b>.
         </div>
       </section>
 
@@ -452,6 +466,11 @@
         <div class="card">
           <h3>Principal Account Banao</h3>
           <p class="hint" style="margin-top:0">Ye account poore school ka admin hoga. Isi account se teachers ki registration approve hogi. Apni sahi maloomat likho — yehi detail Principal profile mein dikhe gi.</p>
+          <button class="btn-google" id="setup-google-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.26-2.09 3.57-5.16 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg>
+            Continue with Google
+          </button>
+          <div class="or-line">ya email se account banao</div>
           <label class="f" for="su-name">Principal ka poora naam</label>
           <input type="text" id="su-name" placeholder="e.g. Muhammad Hashim" autocomplete="off" />
           <label class="f" for="su-email">Email</label>
@@ -470,7 +489,7 @@
           </div>
           <p class="form-err" id="su-error"></p>
           <button class="btn block" id="su-btn" style="margin-top:12px">Account Banao</button>
-          <p class="hint">Account bante hi tum Principal dashboard mein chale jao ge. Ye setup sirf ek dafa hota hai.</p>
+          <p class="hint">Email se account bane to Firebase tumhari email par ek <b>verification link</b> bhejega — link par tap karne ke baad hi dashboard khule ga. Agar school ka Principal pehle se maujood hai to naye Principal ko us ka approval chahiye hoga.</p>
         </div>
       </section>
 
@@ -483,12 +502,14 @@
 
         <div class="card">
           <h3 id="login-card-title">Login</h3>
-          <button class="btn-google" id="google-btn" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.26-2.09 3.57-5.16 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg>
-            Continue with Google
-          </button>
-          <p class="hint" id="google-note" style="display:none">Google login ke liye ek dafa Firebase setup chahiye hota hai (jaise Python Seekho website mein laga tha) — wo setup hue baghair ye button asal Google sign-in nahi khol sakta. Filhaal neeche email aur password se login karo.</p>
-          <div class="or-line">ya email se login karo</div>
+          <div id="google-block">
+            <button class="btn-google" id="google-btn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.66-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.58v2.97h3.87c2.26-2.09 3.57-5.16 3.57-8.74z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-2.97c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.07A11.99 11.99 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.31A7.2 7.2 0 0 1 4.89 12c0-.8.14-1.58.38-2.31V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.07z"/><path fill="#EA4335" d="M12 4.73c1.76 0 3.35.61 4.6 1.8l3.44-3.44A11.98 11.98 0 0 0 12 0 11.99 11.99 0 0 0 1.29 6.62l3.98 3.07C6.22 6.84 8.87 4.73 12 4.73z"/></svg>
+              Continue with Google
+            </button>
+            <div class="or-line">ya email se login karo</div>
+          </div>
+          <p class="hint" id="student-google-note" style="display:none; margin-top:0">Students Google se login nahi karte — teacher ne jo email aur password diya hai, wahi neeche likho.</p>
           <label class="f" for="login-email">Email</label>
           <input type="email" id="login-email" placeholder="your@email.com" autocomplete="off" />
           <label class="f" for="login-pass">Password</label>
@@ -496,12 +517,13 @@
           <p class="form-err" id="login-error"></p>
           <button class="btn block" id="login-btn" style="margin-top:12px">Login</button>
           <p class="hint" id="login-hint"></p>
+          <button class="link-btn" id="setup-link" type="button" style="display:none">Naya Principal account banana hai? School Setup ›</button>
         </div>
 
         <!-- Teacher registration (sirf teacher role par) -->
         <div class="card" id="register-card" style="display:none">
           <h3>New Teacher — Register</h3>
-          <div id="reg-step1">
+          <div id="reg-form">
             <label class="f" for="reg-name">Poora naam</label>
             <input type="text" id="reg-name" placeholder="e.g. Ali Raza" autocomplete="off" />
             <label class="f" for="reg-email">Email</label>
@@ -525,21 +547,8 @@
               <input type="file" id="reg-photo" accept="image/*" data-photo-for="reg" />
             </div>
             <p class="form-err" id="reg-error"></p>
-            <button class="btn block" id="reg-btn" style="margin-top:12px">Verification Code Bhejo</button>
-            <p class="hint">Pehle email verification code aayega, phir tumhari request Principal ke paas approval ke liye jayegi. <b>Approval ke baghair login nahi hoga</b> — chahe kisi ko tumhari email aur password pata bhi ho.</p>
-          </div>
-          <div id="reg-step2" style="display:none">
-            <p class="hint" style="margin-top:0">Tumhari email ki verification ke liye code bheja gaya hai. Code neeche wale box mein likho:</p>
-            <div class="code-box">
-              Email verification code — <b id="code-email-label"></b>
-              <span class="the-code" id="code-value"></span>
-              <span style="font-size:0.8rem; opacity:0.85">Note: asal live system mein ye code email par jata hai. Is demo page mein koi server nahi, is liye code yahin screen par diya gaya hai taake verification ka poora step test ho sake.</span>
-            </div>
-            <label class="f" for="reg-code">4-digit code likho</label>
-            <input type="text" id="reg-code" class="code-input" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
-            <p class="form-err" id="code-error"></p>
-            <button class="btn block" id="code-btn" style="margin-top:12px">Verify Karo — Approval ke liye bhejo</button>
-            <button class="link-btn" id="code-back" type="button">‹ Wapas — detail badlo</button>
+            <button class="btn block" id="reg-btn" style="margin-top:12px">Register — Verification Email Bhejo</button>
+            <p class="hint">Register karte hi Firebase tumhari email par asal <b>verification link</b> bhejega (number wala code nahi aata). Link par tap kar ke email verify karo — phir tumhari request Principal ke paas approval ke liye jayegi. <b>Approval ke baghair login nahi hoga</b> — chahe kisi ko tumhari email aur password pata bhi ho.</p>
           </div>
           <p class="form-ok" id="reg-ok" style="display:none"></p>
         </div>
@@ -548,6 +557,63 @@
         <div class="card" id="student-note-card" style="display:none">
           <h3>Student ka register nahi hota</h3>
           <p class="hint" style="margin:0">Naye students ko un ke <b>teacher</b> add karte hain aur login ki email + password dete hain. Agar tumhara account abhi nahi bana to apne class teacher se kaho ke wo tumhe add kare.</p>
+        </div>
+      </section>
+
+      <!-- ============ GATE (email verify / approval pending) ============ -->
+      <section class="screen" id="screen-gate">
+        <div class="topbar">
+          <button class="back" data-back>‹ Home</button>
+          <h2 id="gate-heading">Smart School</h2>
+        </div>
+        <div class="card">
+          <h3 id="gate-title"></h3>
+          <p class="hint" id="gate-msg" style="margin-top:0; font-size:0.92rem;"></p>
+          <div class="gate-acts">
+            <button class="btn block" id="gate-resend" type="button" style="display:none">Verification Email Dobara Bhejo</button>
+            <button class="btn block" id="gate-check" type="button" style="display:none">Ho gaya — Dobara Check Karo</button>
+            <button class="btn ghost block" id="gate-logout" type="button">Logout</button>
+          </div>
+          <p class="form-ok" id="gate-ok" style="display:none"></p>
+        </div>
+      </section>
+
+      <!-- ============ COMPLETE PROFILE (Google first sign-in) ============ -->
+      <section class="screen" id="screen-profile">
+        <div class="topbar">
+          <button class="back" data-back>‹ Home</button>
+          <h2>Profile Mukammal Karo</h2>
+        </div>
+        <div class="card">
+          <h3 id="pf-title">Apni detail likho</h3>
+          <p class="hint" style="margin-top:0">Google se sign-in ho gaya hai. Bas ye detail bhar do — yehi tumhari profile mein dikhe gi.</p>
+          <label class="f" for="pf-name">Poora naam</label>
+          <input type="text" id="pf-name" placeholder="e.g. Ali Raza" autocomplete="off" />
+          <label class="f" for="pf-phone">Mobile number</label>
+          <input type="tel" id="pf-phone" placeholder="03xx-xxxxxxx" autocomplete="off" />
+          <div id="pf-teacher-fields">
+            <label class="f" for="pf-subject">Subject (jo parhate ho)</label>
+            <input type="text" id="pf-subject" placeholder="e.g. Mathematics" autocomplete="off" />
+            <label class="f" for="pf-class">Class</label>
+            <select id="pf-class">
+              <option value="6">Class 6</option>
+              <option value="7">Class 7</option>
+              <option value="8">Class 8</option>
+            </select>
+          </div>
+          <div id="pf-principal-fields" style="display:none">
+            <label class="f" for="pf-school">School ka naam</label>
+            <input type="text" id="pf-school" placeholder="e.g. Govt High School Swabi" autocomplete="off" />
+          </div>
+          <label class="f">Photo</label>
+          <div class="photo-pick">
+            <span id="pf-photo-preview"></span>
+            <label class="pick" for="pf-photo">Photo chuno</label>
+            <input type="file" id="pf-photo" accept="image/*" data-photo-for="pf" />
+          </div>
+          <p class="form-err" id="pf-error"></p>
+          <button class="btn block" id="pf-btn" style="margin-top:12px">Profile Save Karo</button>
+          <p class="hint" id="pf-hint"></p>
         </div>
       </section>
 
@@ -584,9 +650,9 @@
           <div class="stat"><div class="num" id="st-notices">0</div><div class="lbl">Notices Sent</div></div>
         </div>
 
-        <h3 class="sec-label">Teacher Approvals <span id="approval-count"></span></h3>
+        <h3 class="sec-label">Registration Approvals <span id="approval-count"></span></h3>
         <div class="card">
-          <p class="hint" style="margin:0 0 4px">Jo teachers register karte hain (email code verify kar ke), un ki request yahan aati hai. Approve karne ke baad hi wo login kar sakenge.</p>
+          <p class="hint" style="margin:0 0 4px">Jo teachers (ya naya Principal) register karte hain, un ki request yahan aati hai — ye tamam phones par sync hoti hai. Approve karne ke baad hi wo login kar sakenge.</p>
           <div id="approval-list"></div>
         </div>
 
@@ -637,7 +703,7 @@
           </div>
           <p class="form-err" id="nt-error"></p>
           <button class="btn block" id="nt-btn" style="margin-top:12px">Add Teacher</button>
-          <p class="hint">Principal ke add kiye gaye teacher ko approval ki zaroorat nahi — wo foran apni email aur is password se login kar sakta hai.</p>
+          <p class="hint">Principal ke add kiye gaye teacher ko approval ki zaroorat nahi — us ka asal Firebase account ban jata hai aur wo foran apni email aur is password se login kar sakta hai.</p>
         </div>
 
         <h3 class="sec-label">Send a School Notice</h3>
@@ -700,6 +766,10 @@
           <input type="text" id="ns-name" placeholder="e.g. Omar Farooq" autocomplete="off" />
           <label class="f" for="ns-father">Walid ka naam (Father name)</label>
           <input type="text" id="ns-father" placeholder="e.g. Farooq Ahmed" autocomplete="off" />
+          <label class="f" for="ns-dob">Date of Birth</label>
+          <input type="date" id="ns-dob" />
+          <label class="f" for="ns-address">Address (ghar ka pata)</label>
+          <input type="text" id="ns-address" placeholder="e.g. Mohalla, Village/Town, District" autocomplete="off" />
           <label class="f" for="ns-roll">Roll number</label>
           <input type="text" id="ns-roll" placeholder="e.g. 12" autocomplete="off" />
           <label class="f" for="ns-email">Student ki email (login ke liye — zaroori hai)</label>
@@ -722,7 +792,7 @@
           </div>
           <p class="form-err" id="ns-error"></p>
           <button class="btn block" id="ns-btn" style="margin-top:12px">Admit Student</button>
-          <p class="hint">Student foran class list mein aa jayega aur isi email + password se login kar sakega. Student khud register nahi kar sakta — us ka account sirf teacher banata hai.</p>
+          <p class="hint">Student ka asal login account ban jayega — wo foran isi email + password se login kar sakega aur har phone par nazar aayega. Student khud register nahi kar sakta — us ka account sirf teacher banata hai.</p>
         </div>
 
         <h3 class="sec-label">My Students — Photo &amp; Details</h3>
@@ -832,18 +902,53 @@
 
     <script>
       "use strict";
-      var STORE_KEY = "smartschool_v2";
 
+      /* ================= Firebase (real) ================= */
+      var firebaseConfig = {
+        apiKey: "AIzaSyBvuVBvAqLNPKw61HVCGqj2pUQXOdT4p54",
+        authDomain: "smart-school-310f6.firebaseapp.com",
+        projectId: "smart-school-310f6",
+        storageBucket: "smart-school-310f6.firebasestorage.app",
+        messagingSenderId: "860659258524",
+        appId: "1:860659258524:web:f47f47185f268af9f54959"
+      };
+      var FB_OK = typeof firebase !== "undefined";
+      var auth = null, fdb = null, secondaryAuth = null;
+      if (FB_OK) {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          fdb = firebase.firestore();
+        } catch (e) { FB_OK = false; }
+      }
+      /* Doosra app instance — Principal/Teacher kisi aur ka account banaye to
+         khud logout na ho. Isi se teacher-added teachers aur students bante hain. */
+      function getSecondaryAuth() {
+        if (!secondaryAuth) {
+          var sec = firebase.initializeApp(firebaseConfig, "secondary");
+          secondaryAuth = sec.auth();
+        }
+        return secondaryAuth;
+      }
+
+      /* ================= Helpers ================= */
       function todayKey(offset) {
         var d = new Date();
         d.setDate(d.getDate() - (offset || 0));
         return d.toISOString().slice(0, 10);
       }
       function fmtDate(key) {
+        if (!key) return "";
         var d = new Date(key + "T12:00:00");
+        if (isNaN(d.getTime())) return key;
         return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
       }
-      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function fmtDob(key) {
+        if (!key) return "";
+        var d = new Date(key + "T12:00:00");
+        if (isNaN(d.getTime())) return key;
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      }
       function normEmail(e) { return (e || "").trim().toLowerCase(); }
       function validEmail(e) { return e.indexOf("@") > 0 && e.indexOf(".") > e.indexOf("@"); }
       function initials(name) {
@@ -852,33 +957,19 @@
         if (parts.length > 1) s += parts[parts.length - 1].charAt(0);
         return s.toUpperCase();
       }
-
-      /* Bilkul khaali start — koi demo data, koi demo account nahi.
-         Pehla account Principal khud banata hai (School Setup). */
-      function emptyData() {
-        return {
-          principal: null,      /* {name, email, pass, phone, school, photo} */
-          teachers: [],         /* {id, name, email, pass, phone, subject, cls, photo, status} */
-          students: [],         /* {id, name, father, roll, email, pass, phone, cls, photo, addedBy} */
-          submissions: [],      /* {id, cls, date, records:{studentId:P|A}, status, by} */
-          notices: [],          /* {id, title, body, lang, date} */
-          homework: [],         /* {id, subject, text, due, cls, doneBy:{studentId:true}, checked} */
-          session: null         /* {role, email} */
-        };
+      function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function authError(err) {
+        var code = err && err.code ? err.code : "";
+        if (code === "auth/email-already-in-use") return "Ye email pehle se registered hai. Login karo ya doosri email use karo.";
+        if (code === "auth/invalid-email") return "Sahi email likho.";
+        if (code === "auth/weak-password") return "Password kam az kam 6 characters ka ho.";
+        if (code === "auth/user-not-found" || code === "auth/invalid-credential") return "Is email ka koi account nahi, ya password galat hai.";
+        if (code === "auth/wrong-password") return "Galat password. Dobara try karo.";
+        if (code === "auth/too-many-requests") return "Bohat zyada koshishein ho gayi hain — thodi der baad dobara try karo.";
+        if (code === "auth/network-request-failed") return "Internet nahi chal raha lagta hai. Connection check kar ke dobara try karo.";
+        return "Kuch masla aa gaya" + (code ? " (" + code + ")" : "") + " — dobara try karo.";
       }
-      function ensureShape(db) {
-        var fresh = emptyData();
-        Object.keys(fresh).forEach(function (k) { if (!(k in db)) db[k] = fresh[k]; });
-        return db;
-      }
-
-      var DB;
-      try {
-        var raw = localStorage.getItem(STORE_KEY);
-        DB = raw ? ensureShape(JSON.parse(raw)) : emptyData();
-        save();
-      } catch (e) { DB = emptyData(); }
-      function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (e) {} }
 
       /* ---------- AI Teacher question bank ---------- */
       var AI_BANK = {
@@ -905,7 +996,7 @@
         ]
       };
 
-      /* ---------- Helpers ---------- */
+      /* ---------- Small DOM helpers ---------- */
       var $ = function (id) { return document.getElementById(id); };
       var toastTimer = null;
       function toast(msg) {
@@ -915,23 +1006,6 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2400);
       }
-      function findTeacher(email) {
-        email = normEmail(email);
-        return DB.teachers.filter(function (t) { return t.email === email; })[0] || null;
-      }
-      function findStudent(email) {
-        email = normEmail(email);
-        return DB.students.filter(function (s) { return s.email === email; })[0] || null;
-      }
-      function emailTaken(email) {
-        email = normEmail(email);
-        if (DB.principal && DB.principal.email === email) return true;
-        return !!findTeacher(email) || !!findStudent(email);
-      }
-      function session() { return DB.session; }
-      function classStudents(cls) { return DB.students.filter(function (s) { return s.cls === cls; }); }
-
-      /* Avatar: photo ho to <img>, warna naam ke initials */
       function avatarHTML(person, sizeClass) {
         var cls = "avatar" + (sizeClass ? " " + sizeClass : "");
         if (person && person.photo) return '<img class="' + cls + '" src="' + person.photo + '" alt="" />';
@@ -949,9 +1023,28 @@
           box.appendChild(row);
         });
       }
+      function dirCard(person, metaLines) {
+        var card = document.createElement("div");
+        card.className = "dir-card";
+        var av = document.createElement("span");
+        av.innerHTML = avatarHTML(person, "sm");
+        var info = document.createElement("div");
+        info.className = "d-info";
+        var nm = document.createElement("div");
+        nm.className = "d-name";
+        nm.textContent = person.name;
+        var meta = document.createElement("div");
+        meta.className = "d-meta";
+        meta.textContent = metaLines.filter(Boolean).join(" · ");
+        info.appendChild(nm);
+        info.appendChild(meta);
+        card.appendChild(av);
+        card.appendChild(info);
+        return card;
+      }
 
-      /* ---------- Photo handling (chhoti compressed copy save hoti hai) ---------- */
-      var pendingPhotos = { su: "", reg: "", nt: "", ns: "" };
+      /* ---------- Photo handling (240px compressed JPEG data URL) ---------- */
+      var pendingPhotos = { su: "", reg: "", nt: "", ns: "", pf: "" };
       function readPhoto(file, cb) {
         if (!file) { cb(""); return; }
         var reader = new FileReader();
@@ -992,16 +1085,86 @@
           readPhoto(file, function (url) {
             if (!url) { toast("Photo nahi lagi — dobara try karo"); return; }
             apply(url);
-            save();
-            toast("Photo update ho gayi");
           });
         });
+      }
+
+      /* ================= App state (Firestore caches) ================= */
+      var S = {
+        user: null,        /* firebase auth user */
+        me: null,          /* users doc (principal/teacher) + id */
+        myStudent: null,   /* students doc + id */
+        users: [],         /* tamam users docs (principal + teachers) */
+        students: [],
+        submissions: [],
+        notices: [],
+        homework: [],
+        listenersOn: false
+      };
+      var unsubs = [];
+      function myRole() {
+        if (S.myStudent) return "student";
+        if (S.me) return S.me.role;
+        return null;
+      }
+      function approvedPrincipalExists() {
+        return S.users.some(function (u) { return u.role === "principal" && u.status === "approved"; });
+      }
+      function classStudents(cls) { return S.students.filter(function (s) { return s.cls === cls; }); }
+
+      function attachListeners() {
+        if (S.listenersOn || !fdb) return;
+        S.listenersOn = true;
+        function watch(col, key, orderField) {
+          var q = fdb.collection(col);
+          if (orderField) q = q.orderBy(orderField, "desc");
+          var un = q.onSnapshot(function (snap) {
+            var arr = [];
+            snap.forEach(function (d) { var o = d.data(); o.id = d.id; arr.push(o); });
+            S[key] = arr;
+            if (key === "users") {
+              if (approvedPrincipalExists()) lsSet("ss_principal_known", "1");
+              if (S.me) {
+                var mine = arr.filter(function (u) { return u.id === S.me.id; })[0];
+                if (mine) S.me = mine;
+              }
+            }
+            if (key === "students" && S.myStudent) {
+              var ms = arr.filter(function (x) { return x.id === S.myStudent.id; })[0];
+              if (ms) S.myStudent = ms;
+            }
+            refreshCurrent();
+          }, function () { /* offline / permission — chup chaap rehne do */ });
+          unsubs.push(un);
+        }
+        watch("users", "users");
+        watch("students", "students");
+        watch("submissions", "submissions");
+        watch("notices", "notices", "createdAt");
+        watch("homework", "homework", "createdAt");
+      }
+      function detachListeners() {
+        unsubs.forEach(function (u) { try { u(); } catch (e) {} });
+        unsubs = [];
+        S.listenersOn = false;
+        S.users = []; S.students = []; S.submissions = []; S.notices = []; S.homework = [];
+      }
+      function currentScreen() {
+        var el = document.querySelector(".screen.active");
+        return el ? el.id.replace("screen-", "") : "home";
+      }
+      function refreshCurrent() {
+        var cur = currentScreen();
+        if (cur === "principal") renderPrincipal();
+        else if (cur === "teacher") renderTeacherLists();
+        else if (cur === "student") renderStudent();
+        else if (cur === "home") renderHome();
       }
 
       /* ---------- Navigation ---------- */
       function showScreen(name) {
         if (name === "principal" || name === "teacher" || name === "student") {
-          if (!DB.session || DB.session.role !== name) { openLogin(name); return; }
+          if (myRole() !== name) { openLogin(name); return; }
         }
         if (name === "home") renderHome();
         var screens = document.querySelectorAll(".screen");
@@ -1017,53 +1180,50 @@
         if (name === "login") renderLogin();
       }
       function renderHome() {
-        $("setup-banner").style.display = DB.principal ? "none" : "";
+        $("setup-banner").style.display = lsGet("ss_principal_known") === "1" ? "none" : "";
+        $("update-note").style.display = lsGet("ss_fb_notice") === "1" ? "none" : "";
       }
+      $("update-note-ok").addEventListener("click", function () {
+        lsSet("ss_fb_notice", "1");
+        $("update-note").style.display = "none";
+      });
       document.querySelectorAll("[data-role]").forEach(function (c) {
         c.addEventListener("click", function () {
           var role = c.getAttribute("data-role");
-          if (DB.session) { DB.session = null; save(); }
-          if (role === "principal" && !DB.principal) { showScreen("setup"); return; }
+          if (S.user && myRole() && myRole() !== role) {
+            toast("Tum pehle se " + myRole() + " ke tor par logged in ho — pehle Logout karo");
+            showScreen(myRole());
+            return;
+          }
+          if (S.user && myRole() === role) { showScreen(role); return; }
+          if (S.user && !myRole()) { routeAfterAuth(); return; }
+          if (role === "principal" && lsGet("ss_principal_known") !== "1" && !S.user) { showScreen("setup"); return; }
           openLogin(role);
         });
       });
       $("setup-open-btn").addEventListener("click", function () { showScreen("setup"); });
+      $("setup-link").addEventListener("click", function () { showScreen("setup"); });
       document.querySelectorAll("[data-back]").forEach(function (b) {
         b.addEventListener("click", function () { showScreen("home"); });
       });
       document.querySelectorAll("[data-logout]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          DB.session = null;
-          save();
-          toast("Logged out");
-          showScreen("home");
-        });
+        b.addEventListener("click", function () { doLogout(); });
       });
+      $("gate-logout").addEventListener("click", function () { doLogout(); });
+      function doLogout() {
+        if (auth) auth.signOut();
+        S.user = null; S.me = null; S.myStudent = null;
+        detachListeners();
+        toast("Logged out");
+        showScreen("home");
+      }
 
-      /* ---------- Principal setup (first run) ---------- */
-      $("su-btn").addEventListener("click", function () {
-        var name = $("su-name").value.trim();
-        var email = normEmail($("su-email").value);
-        var pass = $("su-pass").value;
-        var phone = $("su-phone").value.trim();
-        var school = $("su-school").value.trim();
-        var err = $("su-error");
-        err.textContent = "";
-        if (DB.principal) { err.textContent = "Principal account pehle se bana hua hai. Login karo."; return; }
-        if (!name || !email || !pass) { err.textContent = "Naam, email aur password — teeno zaroori hain."; return; }
-        if (!validEmail(email)) { err.textContent = "Sahi email likho."; return; }
-        if (pass.length < 6) { err.textContent = "Password kam az kam 6 characters ka ho."; return; }
-        DB.principal = { name: name, email: email, pass: pass, phone: phone, school: school, photo: pendingPhotos.su || "" };
-        DB.session = { role: "principal", email: email };
-        save();
-        $("su-pass").value = "";
-        toast("Welcome, Principal — school setup ho gaya");
-        showScreen("principal");
-      });
-
-      /* ---------- Login ---------- */
+      /* ================= Auth routing ================= */
       var loginRole = "principal";
       var ROLE_LABEL = { principal: "Principal", teacher: "Teacher", student: "Student" };
+      var flowBusy = false;       /* registration/setup khud routing sambhale to true */
+      var expectedRole = null;    /* is login attempt ka role (galat page se login rokne ke liye) */
+
       function openLogin(role) {
         loginRole = role;
         showScreen("login");
@@ -1072,65 +1232,293 @@
         $("login-title").textContent = ROLE_LABEL[loginRole] + " Login";
         $("login-card-title").textContent = ROLE_LABEL[loginRole] + " Login";
         $("login-error").textContent = "";
-        $("google-note").style.display = "none";
+        $("google-block").style.display = loginRole === "student" ? "none" : "";
+        $("student-google-note").style.display = loginRole === "student" ? "" : "none";
         $("register-card").style.display = loginRole === "teacher" ? "" : "none";
         $("student-note-card").style.display = loginRole === "student" ? "" : "none";
+        $("setup-link").style.display = loginRole === "principal" ? "" : "none";
         var hint = "";
         if (loginRole === "principal") {
-          hint = "Principal apni wo email aur password use kare jo School Setup mein banaya tha.";
+          hint = "Principal apni wo email aur password use kare jo School Setup mein banaya tha — ya Google se login kare.";
         } else if (loginRole === "teacher") {
-          hint = "Approved teachers hi login kar sakte hain. Naye teacher? Neeche register karo — pehle email code verify hoga, phir Principal approve karega.";
+          hint = "Sirf approved teachers login kar sakte hain. Naye teacher? Neeche register karo — pehle Firebase tumhari email par verification link bhejega, phir Principal approve karega.";
         } else {
           hint = "Student wahi email aur password use kare jo us ke teacher ne add karte waqt diya tha.";
         }
         $("login-hint").innerHTML = hint;
       }
-      $("google-btn").addEventListener("click", function () {
-        $("google-note").style.display = "";
+
+      function mustVerify() {
+        return S.me && S.me.createdBy === "self" && S.user && !S.user.emailVerified;
+      }
+      function routeAfterAuth() {
+        if (!S.user) { showScreen("home"); return; }
+        if (S.myStudent) { showScreen("student"); return; }
+        if (!S.me) { showProfileScreen(); return; }
+        if (mustVerify()) { showGate("verify"); return; }
+        if (S.me.status === "rejected") { showGate("rejected"); return; }
+        if (S.me.status !== "approved") { showGate("pending"); return; }
+        showScreen(S.me.role);
+      }
+
+      function showGate(kind) {
+        var title = "", msg = "";
+        $("gate-resend").style.display = "none";
+        $("gate-check").style.display = "none";
+        $("gate-ok").style.display = "none";
+        if (kind === "verify") {
+          title = "Email verify karo";
+          msg = "Firebase ne tumhari email (" + (S.user ? S.user.email : "") + ") par ek verification LINK bheja hai. Apni email kholo, link par tap karo — email verify ho jayegi. Phir neeche wala button dabao. (Number wala code nahi aata — verification sirf link se hoti hai.)";
+          $("gate-resend").style.display = "";
+          $("gate-check").style.display = "";
+          $("gate-check").textContent = "Email verify kar li — Dobara Check Karo";
+        } else if (kind === "pending") {
+          title = "Principal approval pending";
+          msg = "Tumhara account ban gaya hai, lekin abhi Principal ne approve nahi kiya. Principal apne dashboard ki 'Registration Approvals' se approve kare to tum login kar sako ge — us se pehle email aur password sahi hon tab bhi dashboard nahi khule ga.";
+          $("gate-check").style.display = "";
+          $("gate-check").textContent = "Dobara Check Karo";
+        } else {
+          title = "Registration rejected";
+          msg = "Principal ne tumhari registration reject kar di hai. Mazeed maloomat ke liye school office / Principal se rabta karo.";
+        }
+        $("gate-title").textContent = title;
+        $("gate-msg").textContent = msg;
+        showScreen("gate");
+      }
+      $("gate-resend").addEventListener("click", function () {
+        if (!S.user) return;
+        var btn = this;
+        btn.disabled = true;
+        S.user.sendEmailVerification().then(function () {
+          var ok = $("gate-ok");
+          ok.textContent = "Verification email dobara bhej di gayi hai — apni email (aur Spam folder) check karo, link par tap karo.";
+          ok.style.display = "";
+          btn.disabled = false;
+        }).catch(function (err) {
+          toast(authError(err));
+          btn.disabled = false;
+        });
       });
+      $("gate-check").addEventListener("click", function () {
+        if (!S.user) return;
+        var btn = this;
+        btn.disabled = true;
+        S.user.reload().then(function () {
+          return loadMyDocs(S.user);
+        }).then(function () {
+          btn.disabled = false;
+          routeAfterAuth();
+          if (currentScreen() === "gate") toast("Abhi bhi pending hai — thodi der baad dobara check karo");
+        }).catch(function () { btn.disabled = false; });
+      });
+
+      function loadMyDocs(user) {
+        S.me = null; S.myStudent = null;
+        return fdb.collection("users").doc(user.uid).get().then(function (doc) {
+          if (doc.exists) { var d = doc.data(); d.id = doc.id; S.me = d; return null; }
+          return fdb.collection("students").doc(user.uid).get().then(function (sdoc) {
+            if (sdoc.exists) { var sd = sdoc.data(); sd.id = sdoc.id; S.myStudent = sd; }
+            return null;
+          });
+        }).catch(function () { return null; });
+      }
+
+      if (FB_OK) {
+        auth.getRedirectResult().catch(function (err) {
+          toast(authError(err));
+        });
+        auth.onAuthStateChanged(function (user) {
+          if (flowBusy) return;
+          if (!user) {
+            S.user = null; S.me = null; S.myStudent = null;
+            detachListeners();
+            var cur = currentScreen();
+            if (cur === "principal" || cur === "teacher" || cur === "student" || cur === "gate" || cur === "profile") showScreen("home");
+            return;
+          }
+          S.user = user;
+          loadMyDocs(user).then(function () {
+            attachListeners();
+            var role = myRole();
+            if (expectedRole && role && role !== expectedRole) {
+              var want = expectedRole;
+              expectedRole = null;
+              auth.signOut();
+              toast("Ye " + ROLE_LABEL[role] + " ka account hai — " + ROLE_LABEL[want] + " wale page se is ka login nahi hoga. Home se " + ROLE_LABEL[role] + " select karo.");
+              showScreen("home");
+              return;
+            }
+            expectedRole = null;
+            if (role) lsSet("ss_principal_known", "1");
+            routeAfterAuth();
+          });
+        });
+      }
+
+      /* ---------- Google sign-in (redirect — phone/TWA par safe) ---------- */
+      function googleSignIn(role, mode) {
+        if (!FB_OK) { toast("Firebase load nahi hua — internet check kar ke page dobara kholo."); return; }
+        try { sessionStorage.setItem("ss_intent", JSON.stringify({ role: role, mode: mode })); } catch (e) {}
+        expectedRole = role;
+        var provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithRedirect(provider);
+      }
+      $("google-btn").addEventListener("click", function () { googleSignIn(loginRole, "login"); });
+      $("setup-google-btn").addEventListener("click", function () { googleSignIn("principal", "setup"); });
+
+      /* ---------- Email/password login ---------- */
       $("login-btn").addEventListener("click", function () {
         var email = normEmail($("login-email").value);
         var pass = $("login-pass").value;
         var err = $("login-error");
         err.textContent = "";
+        if (!FB_OK) { err.textContent = "Firebase load nahi hua — internet check kar ke page dobara kholo."; return; }
         if (!email || !pass) { err.textContent = "Email aur password dono likho."; return; }
-        if (loginRole === "principal") {
-          if (!DB.principal) { err.textContent = "Abhi Principal account bana hi nahi. Pehle Home se School Setup karo."; return; }
-          if (DB.principal.email !== email || DB.principal.pass !== pass) { err.textContent = "Galat email ya password."; return; }
-          DB.session = { role: "principal", email: email };
-          save();
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Login ho raha hai…";
+        expectedRole = loginRole;
+        auth.signInWithEmailAndPassword(email, pass).then(function () {
           $("login-pass").value = "";
-          toast("Welcome, Principal");
-          showScreen("principal");
-          return;
-        }
-        if (loginRole === "teacher") {
-          var t = findTeacher(email);
-          if (!t) { err.textContent = "Is email ka koi teacher account nahi. Pehle neeche register karo."; return; }
-          if (t.status === "pending") { err.textContent = "Tumhara account abhi Principal ke approval ka intezaar kar raha hai. Approval ke baghair login nahi hoga."; return; }
-          if (t.status === "rejected") { err.textContent = "Tumhari registration Principal ne reject kar di hai."; return; }
-          if (t.pass !== pass) { err.textContent = "Galat password. Dobara try karo."; return; }
-          DB.session = { role: "teacher", email: email };
-          save();
-          if (typeof renderTeacher === "function") renderTeacher._init = false;
-          $("login-pass").value = "";
-          toast("Welcome, " + t.name);
-          showScreen("teacher");
-          return;
-        }
-        var st = findStudent(email);
-        if (!st) { err.textContent = "Is email ka koi student account nahi. Apne teacher se kaho ke wo tumhe add kare."; return; }
-        if (st.pass !== pass) { err.textContent = "Galat password. Dobara try karo."; return; }
-        DB.session = { role: "student", email: email };
-        save();
-        $("login-pass").value = "";
-        toast("Welcome, " + st.name);
-        showScreen("student");
+          btn.disabled = false;
+          btn.textContent = "Login";
+          /* routing onAuthStateChanged sambhale ga */
+        }).catch(function (e) {
+          expectedRole = null;
+          err.textContent = authError(e);
+          btn.disabled = false;
+          btn.textContent = "Login";
+        });
       });
       $("login-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("login-btn").click(); });
 
-      /* ---------- Teacher registration + email code + approval request ---------- */
-      var pendingReg = null; /* {data..., code} */
+      /* ---------- Complete profile (Google first sign-in) ---------- */
+      function intentRole() {
+        try {
+          var raw = sessionStorage.getItem("ss_intent");
+          if (raw) { var o = JSON.parse(raw); if (o && o.role) return o.role; }
+        } catch (e) {}
+        return "teacher";
+      }
+      function showProfileScreen() {
+        var role = intentRole();
+        $("pf-title").textContent = role === "principal" ? "Principal — apni detail likho" : "Teacher — apni detail likho";
+        $("pf-teacher-fields").style.display = role === "teacher" ? "" : "none";
+        $("pf-principal-fields").style.display = role === "principal" ? "" : "none";
+        $("pf-hint").textContent = role === "principal"
+          ? "Agar school ka Principal pehle se maujood hai to tumhe us ka approval chahiye hoga; pehla Principal foran approve ho jata hai."
+          : "Profile save karne ke baad tumhari request Principal ke paas approval ke liye jayegi — approval ke baghair login nahi hoga.";
+        if (S.user) {
+          if (!$("pf-name").value && S.user.displayName) $("pf-name").value = S.user.displayName;
+          if (!pendingPhotos.pf && S.user.photoURL) {
+            pendingPhotos.pf = S.user.photoURL;
+            $("pf-photo-preview").innerHTML = '<img class="avatar" style="width:56px;height:56px" src="' + S.user.photoURL + '" alt="" />';
+          }
+        }
+        showScreen("profile");
+      }
+      $("pf-btn").addEventListener("click", function () {
+        var err = $("pf-error");
+        err.textContent = "";
+        if (!S.user) { err.textContent = "Sign-in nahi hua — pehle Google se login karo."; return; }
+        var role = intentRole();
+        var name = $("pf-name").value.trim();
+        if (!name) { err.textContent = "Apna poora naam likho."; return; }
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Save ho raha hai…";
+        var doc = {
+          role: role,
+          name: name,
+          email: normEmail(S.user.email),
+          phone: $("pf-phone").value.trim(),
+          photo: pendingPhotos.pf || "",
+          createdBy: "google",
+          createdAt: Date.now()
+        };
+        var chain;
+        if (role === "principal") {
+          doc.school = $("pf-school").value.trim();
+          chain = fdb.collection("users").where("role", "==", "principal").where("status", "==", "approved").get()
+            .then(function (snap) {
+              doc.status = snap.empty ? "approved" : "pending";
+              return fdb.collection("users").doc(S.user.uid).set(doc);
+            });
+        } else {
+          doc.subject = $("pf-subject").value.trim();
+          doc.cls = $("pf-class").value;
+          doc.status = "pending";
+          chain = fdb.collection("users").doc(S.user.uid).set(doc);
+        }
+        chain.then(function () {
+          doc.id = S.user.uid;
+          S.me = doc;
+          attachListeners();
+          btn.disabled = false;
+          btn.textContent = "Profile Save Karo";
+          try { sessionStorage.removeItem("ss_intent"); } catch (e) {}
+          toast("Profile save ho gayi");
+          routeAfterAuth();
+        }).catch(function (e) {
+          err.textContent = authError(e);
+          btn.disabled = false;
+          btn.textContent = "Profile Save Karo";
+        });
+      });
+
+      /* ---------- Principal setup (email/password) ---------- */
+      $("su-btn").addEventListener("click", function () {
+        var name = $("su-name").value.trim();
+        var email = normEmail($("su-email").value);
+        var pass = $("su-pass").value;
+        var phone = $("su-phone").value.trim();
+        var school = $("su-school").value.trim();
+        var err = $("su-error");
+        err.textContent = "";
+        if (!FB_OK) { err.textContent = "Firebase load nahi hua — internet check kar ke page dobara kholo."; return; }
+        if (!name || !email || !pass) { err.textContent = "Naam, email aur password — teeno zaroori hain."; return; }
+        if (!validEmail(email)) { err.textContent = "Sahi email likho."; return; }
+        if (pass.length < 6) { err.textContent = "Password kam az kam 6 characters ka ho."; return; }
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Account ban raha hai…";
+        flowBusy = true;
+        var newUser = null;
+        auth.createUserWithEmailAndPassword(email, pass).then(function (cred) {
+          newUser = cred.user;
+          S.user = newUser;
+          return newUser.sendEmailVerification().catch(function () { return null; });
+        }).then(function () {
+          return fdb.collection("users").where("role", "==", "principal").where("status", "==", "approved").get();
+        }).then(function (snap) {
+          var doc = {
+            role: "principal", status: snap.empty ? "approved" : "pending",
+            name: name, email: email, phone: phone, school: school,
+            photo: pendingPhotos.su || "", createdBy: "self", createdAt: Date.now()
+          };
+          return fdb.collection("users").doc(newUser.uid).set(doc).then(function () {
+            doc.id = newUser.uid;
+            S.me = doc;
+            return null;
+          });
+        }).then(function () {
+          flowBusy = false;
+          btn.disabled = false;
+          btn.textContent = "Account Banao";
+          $("su-pass").value = "";
+          attachListeners();
+          lsSet("ss_principal_known", "1");
+          toast("Principal account ban gaya — ab email verify karo");
+          routeAfterAuth();
+        }).catch(function (e) {
+          flowBusy = false;
+          err.textContent = authError(e);
+          btn.disabled = false;
+          btn.textContent = "Account Banao";
+        });
+      });
+
+      /* ---------- Teacher registration (email/password + asal verification email) ---------- */
       $("reg-btn").addEventListener("click", function () {
         var name = $("reg-name").value.trim();
         var email = normEmail($("reg-email").value);
@@ -1141,67 +1529,67 @@
         var err = $("reg-error");
         err.textContent = "";
         $("reg-ok").style.display = "none";
-        if (!DB.principal) { err.textContent = "Pehle Principal ko apna account banana hoga (Home → School Setup), us ke baad hi registration ho sakti hai."; return; }
+        if (!FB_OK) { err.textContent = "Firebase load nahi hua — internet check kar ke page dobara kholo."; return; }
         if (!name || !email || !pass) { err.textContent = "Naam, email aur password — teeno zaroori hain."; return; }
         if (!validEmail(email)) { err.textContent = "Sahi email likho."; return; }
         if (pass.length < 6) { err.textContent = "Password kam az kam 6 characters ka ho."; return; }
-        if (emailTaken(email)) { err.textContent = "Ye email pehle se registered hai. Login karo ya Principal se poochho."; return; }
-        var code = String(Math.floor(1000 + Math.random() * 9000));
-        pendingReg = { name: name, email: email, pass: pass, phone: phone, subject: subject, cls: cls, photo: pendingPhotos.reg || "", code: code };
-        $("code-email-label").textContent = email;
-        $("code-value").textContent = code;
-        $("reg-code").value = "";
-        $("code-error").textContent = "";
-        $("reg-step1").style.display = "none";
-        $("reg-step2").style.display = "";
-      });
-      $("code-back").addEventListener("click", function () {
-        pendingReg = null;
-        $("reg-step2").style.display = "none";
-        $("reg-step1").style.display = "";
-      });
-      $("code-btn").addEventListener("click", function () {
-        var err = $("code-error");
-        err.textContent = "";
-        if (!pendingReg) { err.textContent = "Pehle registration form bharo."; return; }
-        if ($("reg-code").value.trim() !== pendingReg.code) { err.textContent = "Code galat hai. Wahi 4-digit code likho jo bheja gaya tha."; return; }
-        DB.teachers.push({
-          id: uid(), name: pendingReg.name, email: pendingReg.email, pass: pendingReg.pass,
-          phone: pendingReg.phone, subject: pendingReg.subject, cls: pendingReg.cls,
-          photo: pendingReg.photo, status: "pending"
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Register ho raha hai…";
+        flowBusy = true;
+        var photo = pendingPhotos.reg || "";
+        auth.createUserWithEmailAndPassword(email, pass).then(function (cred) {
+          var u = cred.user;
+          return u.sendEmailVerification().catch(function () { return null; }).then(function () {
+            return fdb.collection("users").doc(u.uid).set({
+              role: "teacher", status: "pending",
+              name: name, email: email, phone: phone, subject: subject, cls: cls,
+              photo: photo, createdBy: "self", createdAt: Date.now()
+            });
+          });
+        }).then(function () {
+          return auth.signOut();
+        }).then(function () {
+          flowBusy = false;
+          S.user = null; S.me = null;
+          btn.disabled = false;
+          btn.textContent = "Register — Verification Email Bhejo";
+          pendingPhotos.reg = "";
+          $("reg-photo-preview").innerHTML = "";
+          $("reg-name").value = ""; $("reg-email").value = ""; $("reg-pass").value = "";
+          $("reg-phone").value = ""; $("reg-subject").value = ""; $("reg-photo").value = "";
+          var ok = $("reg-ok");
+          ok.textContent = "Registration ho gayi ✓ — Firebase ne " + email + " par verification LINK bhej diya hai. Email khol kar link par tap karo (Spam folder bhi check karna). Us ke baad Principal approve kare to isi email aur password se login ho jayega.";
+          ok.style.display = "";
+          toast("Verification email bhej di gayi");
+        }).catch(function (e) {
+          flowBusy = false;
+          if (auth.currentUser) auth.signOut();
+          S.user = null; S.me = null;
+          err.textContent = authError(e);
+          btn.disabled = false;
+          btn.textContent = "Register — Verification Email Bhejo";
         });
-        save();
-        pendingReg = null;
-        pendingPhotos.reg = "";
-        $("reg-photo-preview").innerHTML = "";
-        $("reg-name").value = ""; $("reg-email").value = ""; $("reg-pass").value = "";
-        $("reg-phone").value = ""; $("reg-subject").value = ""; $("reg-photo").value = "";
-        $("reg-step2").style.display = "none";
-        $("reg-step1").style.display = "";
-        var ok = $("reg-ok");
-        ok.textContent = "Email verify ho gayi ✓ — tumhari request Principal ke paas bhej di gayi hai. Principal approve kare to isi email aur password se login ho jayega.";
-        ok.style.display = "";
-        toast("Registration sent — Principal approval pending");
       });
 
-      /* ---------- Principal ---------- */
+      /* ================= Principal ================= */
       function renderPrincipal() {
-        var p = DB.principal;
-        if (!p) return;
+        var p = S.me;
+        if (!p || p.role !== "principal") return;
         $("p-photo").innerHTML = avatarHTML(p);
         $("p-name").textContent = p.name;
         fillDetails($("p-details"), [
           ["School", p.school], ["Email", p.email], ["Mobile", p.phone]
         ]);
-        $("st-students").textContent = DB.students.length;
-        $("st-teachers").textContent = DB.teachers.filter(function (t) { return t.status === "approved"; }).length;
-        $("st-notices").textContent = DB.notices.length;
+        $("st-students").textContent = S.students.length;
+        $("st-teachers").textContent = S.users.filter(function (t) { return t.role === "teacher" && t.status === "approved"; }).length;
+        $("st-notices").textContent = S.notices.length;
 
-        var todayApproved = DB.submissions.filter(function (s) { return s.date === todayKey(0) && s.status === "approved"; });
+        var todayApproved = S.submissions.filter(function (s) { return s.date === todayKey(0) && s.status === "approved"; });
         if (todayApproved.length) {
           var present = 0, total = 0;
           todayApproved.forEach(function (s) {
-            Object.keys(s.records).forEach(function (id) { total++; if (s.records[id] === "P") present++; });
+            Object.keys(s.records || {}).forEach(function (id) { total++; if (s.records[id] === "P") present++; });
           });
           var pct = total ? Math.round((present / total) * 100) : 0;
           $("st-att").textContent = pct + "%";
@@ -1216,37 +1604,40 @@
         renderStudentDir();
       }
       ownPhotoChange("p-photo-input", function (url) {
-        if (DB.principal) DB.principal.photo = url;
-        renderPrincipal();
+        if (!S.me) return;
+        fdb.collection("users").doc(S.me.id).update({ photo: url }).then(function () {
+          toast("Photo update ho gayi");
+        }).catch(function () { toast("Photo save nahi hui — internet check karo"); });
       });
 
       function renderApprovals() {
-        var pending = DB.teachers.filter(function (t) { return t.status === "pending"; });
+        var pending = S.users.filter(function (t) { return t.status === "pending"; });
         $("approval-count").textContent = pending.length ? "(" + pending.length + " pending)" : "";
         var list = $("approval-list");
         list.innerHTML = "";
         if (!pending.length) {
-          list.innerHTML = '<p class="empty">Koi pending request nahi. Naya teacher register kare ga to us ki request yahan aayegi.</p>';
+          list.innerHTML = '<p class="empty">Koi pending request nahi. Naya teacher register kare ga to us ki request yahan aayegi — chahe wo kisi bhi phone se register kare.</p>';
           return;
         }
         pending.forEach(function (t) {
           var item = document.createElement("div");
           item.className = "queue-item";
           item.innerHTML = '<div class="row"><span class="cls"></span>' +
-            '<span class="badge teacher">teacher</span><span class="badge pending">pending</span></div>' +
+            '<span class="badge ' + t.role + '">' + t.role + '</span><span class="badge pending">pending</span></div>' +
             '<div class="row" style="margin-top:4px;"><span class="meta"></span></div>' +
             '<div class="acts"><button class="btn approve" data-aact="approve">Approve</button>' +
             '<button class="btn reject" data-aact="reject">Reject</button></div>';
           item.querySelector(".cls").textContent = t.name;
           item.querySelector(".meta").textContent =
-            (t.subject ? t.subject + " · " : "") + "Class " + t.cls + " · " + t.email + (t.phone ? " · " + t.phone : "") + " · Email verified ✓";
+            (t.role === "teacher" ? ((t.subject ? t.subject + " · " : "") + "Class " + t.cls + " · ") : "") +
+            t.email + (t.phone ? " · " + t.phone : "") +
+            (t.createdBy === "google" ? " · Google sign-in" : " · Email account");
           item.querySelectorAll("[data-aact]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               var approve = btn.getAttribute("data-aact") === "approve";
-              t.status = approve ? "approved" : "rejected";
-              save();
-              toast(approve ? t.name + " approved — ab login kar sakta hai" : t.name + " rejected");
-              renderPrincipal();
+              fdb.collection("users").doc(t.id).update({ status: approve ? "approved" : "rejected" }).then(function () {
+                toast(approve ? t.name + " approved — ab login kar sakta hai" : t.name + " rejected");
+              }).catch(function () { toast("Save nahi hua — internet check karo"); });
             });
           });
           list.appendChild(item);
@@ -1256,17 +1647,17 @@
       function renderAttendanceQueue() {
         var list = $("queue-list");
         list.innerHTML = "";
-        if (!DB.submissions.length) {
+        if (!S.submissions.length) {
           list.innerHTML = '<p class="empty">Abhi koi attendance submit nahi hui. Teacher attendance submit kare ga to yahan approval ke liye aayegi.</p>';
           return;
         }
-        var sorted = DB.submissions.slice().sort(function (a, b) {
+        var sorted = S.submissions.slice().sort(function (a, b) {
           if (a.status === "pending" && b.status !== "pending") return -1;
           if (b.status === "pending" && a.status !== "pending") return 1;
-          return b.date.localeCompare(a.date);
+          return (b.date || "").localeCompare(a.date || "");
         });
         sorted.slice(0, 8).forEach(function (s) {
-          var ids = Object.keys(s.records);
+          var ids = Object.keys(s.records || {});
           var presentCount = ids.filter(function (id) { return s.records[id] === "P"; }).length;
           var pct = ids.length ? Math.round((presentCount / ids.length) * 100) : 0;
           var item = document.createElement("div");
@@ -1274,7 +1665,7 @@
           var html = '<div class="row"><span class="cls">Class ' + s.cls + '</span>' +
             '<span class="badge ' + s.status + '">' + s.status + '</span></div>' +
             '<div class="row" style="margin-top:4px;"><span class="meta">' + fmtDate(s.date) + ' · ' +
-            presentCount + '/' + ids.length + ' present (' + pct + '%) · by ' + s.by + '</span></div>';
+            presentCount + '/' + ids.length + ' present (' + pct + '%) · by ' + (s.by || "") + '</span></div>';
           if (s.status === "pending") {
             html += '<div class="acts"><button class="btn approve" data-act="approve" data-id="' + s.id + '">Approve</button>' +
               '<button class="btn reject" data-act="reject" data-id="' + s.id + '">Reject</button></div>';
@@ -1284,40 +1675,30 @@
         });
         list.querySelectorAll("[data-act]").forEach(function (btn) {
           btn.addEventListener("click", function () {
-            var sub = DB.submissions.filter(function (x) { return x.id === btn.getAttribute("data-id"); })[0];
+            var sub = S.submissions.filter(function (x) { return x.id === btn.getAttribute("data-id"); })[0];
             if (!sub) return;
-            sub.status = btn.getAttribute("data-act") === "approve" ? "approved" : "rejected";
-            save();
-            toast(sub.status === "approved" ? "Attendance approved" : "Attendance rejected");
-            renderPrincipal();
+            var st = btn.getAttribute("data-act") === "approve" ? "approved" : "rejected";
+            fdb.collection("submissions").doc(sub.id).update({ status: st }).then(function () {
+              toast(st === "approved" ? "Attendance approved" : "Attendance rejected");
+            }).catch(function () { toast("Save nahi hua — internet check karo"); });
           });
         });
       }
 
-      function dirCard(person, metaLines) {
-        var card = document.createElement("div");
-        card.className = "dir-card";
-        var av = document.createElement("span");
-        av.innerHTML = avatarHTML(person, "sm");
-        var info = document.createElement("div");
-        info.className = "d-info";
-        var nm = document.createElement("div");
-        nm.className = "d-name";
-        nm.textContent = person.name;
-        var meta = document.createElement("div");
-        meta.className = "d-meta";
-        meta.textContent = metaLines.filter(Boolean).join(" · ");
-        info.appendChild(nm);
-        info.appendChild(meta);
-        card.appendChild(av);
-        card.appendChild(info);
-        return card;
+      function studentMeta(s) {
+        return [
+          "Class " + s.cls,
+          s.roll ? "Roll " + s.roll : "",
+          s.father ? "S/o " + s.father : "",
+          s.dob ? "DOB: " + fmtDob(s.dob) : "",
+          s.address ? "Address: " + s.address : "",
+          s.email, s.phone ? "Parent: " + s.phone : ""
+        ];
       }
-
       function renderTeacherDir() {
         var box = $("teacher-dir");
         box.innerHTML = "";
-        var approved = DB.teachers.filter(function (t) { return t.status === "approved"; });
+        var approved = S.users.filter(function (t) { return t.role === "teacher" && t.status === "approved"; });
         if (!approved.length) {
           box.innerHTML = '<p class="empty">Abhi koi teacher nahi. Teacher register kar ke approve ho, ya neeche se khud add karo.</p>';
           return;
@@ -1340,22 +1721,17 @@
       });
       function renderStudentDir() {
         var box = $("student-dir");
+        if (!box) return;
         box.innerHTML = "";
-        var list = stuFilter === "all" ? DB.students : classStudents(stuFilter);
+        var list = stuFilter === "all" ? S.students : classStudents(stuFilter);
         if (!list.length) {
           box.innerHTML = '<p class="empty">Abhi koi student nahi. Students ko un ke teacher add karte hain.</p>';
           return;
         }
-        list.forEach(function (s) {
-          box.appendChild(dirCard(s, [
-            "Class " + s.cls,
-            s.roll ? "Roll " + s.roll : "",
-            s.father ? "S/o " + s.father : "",
-            s.email, s.phone ? "Parent: " + s.phone : ""
-          ]));
-        });
+        list.forEach(function (s) { box.appendChild(dirCard(s, studentMeta(s))); });
       }
 
+      /* Principal khud teacher add kare — asal Firebase account, foran approved */
       $("nt-btn").addEventListener("click", function () {
         var name = $("nt-name").value.trim();
         var email = normEmail($("nt-email").value);
@@ -1367,16 +1743,33 @@
         err.textContent = "";
         if (!name || !email) { err.textContent = "Teacher ka naam aur email dono likho."; return; }
         if (!validEmail(email)) { err.textContent = "Sahi email likho."; return; }
-        if (!pass) { err.textContent = "Teacher ke liye password likho."; return; }
-        if (emailTaken(email)) { err.textContent = "Ye email pehle se registered hai."; return; }
-        DB.teachers.push({ id: uid(), name: name, email: email, pass: pass, phone: phone, subject: subject, cls: cls, photo: pendingPhotos.nt || "", status: "approved" });
-        save();
-        pendingPhotos.nt = "";
-        $("nt-photo-preview").innerHTML = "";
-        $("nt-name").value = ""; $("nt-email").value = ""; $("nt-pass").value = "";
-        $("nt-phone").value = ""; $("nt-subject").value = ""; $("nt-photo").value = "";
-        toast(name + " added — teacher ab login kar sakta hai");
-        renderPrincipal();
+        if (!pass || pass.length < 6) { err.textContent = "Teacher ke liye kam az kam 6 characters ka password likho."; return; }
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Add ho raha hai…";
+        var sec = getSecondaryAuth();
+        sec.createUserWithEmailAndPassword(email, pass).then(function (cred) {
+          return fdb.collection("users").doc(cred.user.uid).set({
+            role: "teacher", status: "approved",
+            name: name, email: email, phone: phone, subject: subject, cls: cls,
+            photo: pendingPhotos.nt || "", createdBy: "principal", createdAt: Date.now()
+          });
+        }).then(function () {
+          return sec.signOut().catch(function () { return null; });
+        }).then(function () {
+          pendingPhotos.nt = "";
+          $("nt-photo-preview").innerHTML = "";
+          $("nt-name").value = ""; $("nt-email").value = ""; $("nt-pass").value = "";
+          $("nt-phone").value = ""; $("nt-subject").value = ""; $("nt-photo").value = "";
+          btn.disabled = false;
+          btn.textContent = "Add Teacher";
+          toast(name + " added — teacher ab login kar sakta hai");
+        }).catch(function (e) {
+          sec.signOut().catch(function () { return null; });
+          err.textContent = authError(e);
+          btn.disabled = false;
+          btn.textContent = "Add Teacher";
+        });
       });
 
       var noticeLang = "en";
@@ -1392,30 +1785,33 @@
         var title = $("notice-title").value.trim();
         var body = $("notice-body").value.trim();
         if (!title || !body) { toast("Write a title and message first"); return; }
-        DB.notices.unshift({ id: uid(), title: title, body: body, lang: noticeLang, date: todayKey(0) });
-        save();
-        $("notice-title").value = "";
-        $("notice-body").value = "";
-        toast("Notice sent to students");
-        renderPrincipal();
+        var btn = this;
+        btn.disabled = true;
+        fdb.collection("notices").add({ title: title, body: body, lang: noticeLang, date: todayKey(0), createdAt: Date.now() }).then(function () {
+          $("notice-title").value = "";
+          $("notice-body").value = "";
+          btn.disabled = false;
+          toast("Notice sent to students");
+        }).catch(function () {
+          btn.disabled = false;
+          toast("Notice send nahi hua — internet check karo");
+        });
       });
 
-      /* ---------- Teacher ---------- */
+      /* ================= Teacher ================= */
       var teacherClass = "6";
       var marks = {}; /* studentId -> "P" | "A" */
-      function currentTeacher() {
-        var s = session();
-        return s && s.role === "teacher" ? findTeacher(s.email) : null;
-      }
-      function resetMarks() {
-        marks = {};
-        classStudents(teacherClass).forEach(function (st) { marks[st.id] = "P"; });
+      var teacherInitDone = false;
+      function currentTeacher() { return S.me && S.me.role === "teacher" ? S.me : null; }
+      function ensureMarks() {
+        classStudents(teacherClass).forEach(function (st) { if (!(st.id in marks)) marks[st.id] = "P"; });
       }
       $("class-tabs").querySelectorAll("button").forEach(function (b) {
         b.addEventListener("click", function () {
           teacherClass = b.getAttribute("data-class");
           $("class-tabs").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-          resetMarks();
+          marks = {};
+          ensureMarks();
           renderTeacher();
         });
       });
@@ -1428,15 +1824,30 @@
         fillDetails($("t-details"), [
           ["Subject", t.subject], ["Class", "Class " + t.cls], ["Email", t.email], ["Mobile", t.phone]
         ]);
-        if (!renderTeacher._init) {
-          renderTeacher._init = true;
+        if (!teacherInitDone) {
+          teacherInitDone = true;
           teacherClass = t.cls || "6";
           $("class-tabs").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-class") === teacherClass); });
-          resetMarks();
+          marks = {};
         }
+        ensureMarks();
         $("att-heading").textContent = "Class " + teacherClass + " — Today";
-        if (!Object.keys(marks).length) resetMarks();
+        renderStuList();
+        $("ns-class").value = teacherClass;
+        renderMyStudents();
+        renderHomeworkCheck();
+      }
+      /* Snapshot refresh par sirf lists update hon — attendance ke marks na uren */
+      function renderTeacherLists() {
+        if (!currentTeacher()) return;
+        ensureMarks();
+        renderStuList();
+        renderMyStudents();
+        renderHomeworkCheck();
+      }
+      function renderStuList() {
         var list = $("stu-list");
+        if (!list) return;
         list.innerHTML = "";
         var roster = classStudents(teacherClass);
         if (!roster.length) {
@@ -1475,14 +1886,13 @@
           list.appendChild(row);
         });
         paintSummary();
-        $("ns-class").value = teacherClass;
-        renderMyStudents();
-        renderHomeworkCheck();
       }
       ownPhotoChange("t-photo-input", function (url) {
         var t = currentTeacher();
-        if (t) t.photo = url;
-        renderTeacher();
+        if (!t) return;
+        fdb.collection("users").doc(t.id).update({ photo: url }).then(function () {
+          toast("Photo update ho gayi");
+        }).catch(function () { toast("Photo save nahi hui — internet check karo"); });
       });
       function paintSummary() {
         var ids = Object.keys(marks);
@@ -1491,27 +1901,42 @@
       }
       $("mark-all").addEventListener("click", function () {
         Object.keys(marks).forEach(function (id) { marks[id] = "P"; });
-        renderTeacher();
+        renderStuList();
         toast("All marked present");
       });
       $("submit-att").addEventListener("click", function () {
         if (!Object.keys(marks).length) { toast("Is class mein koi student nahi — pehle student add karo"); return; }
         var t = currentTeacher();
-        var existing = DB.submissions.filter(function (x) {
+        var byName = t ? t.name : "Class Teacher";
+        var existing = S.submissions.filter(function (x) {
           return x.cls === teacherClass && x.date === todayKey(0) && x.status === "pending";
         })[0];
-        if (existing) { existing.records = Object.assign({}, marks); existing.by = t ? t.name : "Class Teacher"; }
-        else {
-          DB.submissions.push({ id: uid(), cls: teacherClass, date: todayKey(0), records: Object.assign({}, marks), status: "pending", by: t ? t.name : "Class Teacher" });
+        var btn = this;
+        btn.disabled = true;
+        var p;
+        if (existing) {
+          p = fdb.collection("submissions").doc(existing.id).update({ records: Object.assign({}, marks), by: byName });
+        } else {
+          p = fdb.collection("submissions").add({
+            cls: teacherClass, date: todayKey(0), records: Object.assign({}, marks),
+            status: "pending", by: byName, createdAt: Date.now()
+          });
         }
-        save();
-        toast("Submitted — waiting for Principal approval");
+        p.then(function () {
+          btn.disabled = false;
+          toast("Submitted — waiting for Principal approval");
+        }).catch(function () {
+          btn.disabled = false;
+          toast("Submit nahi hua — internet check karo");
+        });
       });
 
-      /* ----- Teacher: admit new student ----- */
+      /* ----- Teacher: admit new student (asal Firebase account) ----- */
       $("ns-btn").addEventListener("click", function () {
         var name = $("ns-name").value.trim();
         var father = $("ns-father").value.trim();
+        var dob = $("ns-dob").value;
+        var address = $("ns-address").value.trim();
         var roll = $("ns-roll").value.trim();
         var email = normEmail($("ns-email").value);
         var pass = $("ns-pass").value.trim();
@@ -1522,39 +1947,46 @@
         if (!name) { err.textContent = "Student ka naam likho."; return; }
         if (!email) { err.textContent = "Student ki email zaroori hai — email ke baghair login account nahi banta."; return; }
         if (!validEmail(email)) { err.textContent = "Sahi email likho."; return; }
-        if (!pass) { err.textContent = "Student ke liye password likho."; return; }
-        if (emailTaken(email)) { err.textContent = "Ye email pehle se registered hai."; return; }
+        if (!pass || pass.length < 6) { err.textContent = "Student ke liye kam az kam 6 characters ka password likho."; return; }
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Admit ho raha hai…";
         var t = currentTeacher();
-        DB.students.push({
-          id: uid(), name: name, father: father, roll: roll, email: email, pass: pass,
-          phone: phone, cls: cls, photo: pendingPhotos.ns || "", addedBy: t ? t.name : ""
+        var sec = getSecondaryAuth();
+        sec.createUserWithEmailAndPassword(email, pass).then(function (cred) {
+          return fdb.collection("students").doc(cred.user.uid).set({
+            name: name, father: father, dob: dob, address: address, roll: roll,
+            email: email, phone: phone, cls: cls,
+            photo: pendingPhotos.ns || "", addedBy: t ? t.name : "", createdAt: Date.now()
+          });
+        }).then(function () {
+          return sec.signOut().catch(function () { return null; });
+        }).then(function () {
+          pendingPhotos.ns = "";
+          $("ns-photo-preview").innerHTML = "";
+          $("ns-name").value = ""; $("ns-father").value = ""; $("ns-dob").value = ""; $("ns-address").value = "";
+          $("ns-roll").value = ""; $("ns-email").value = ""; $("ns-pass").value = ""; $("ns-phone").value = ""; $("ns-photo").value = "";
+          btn.disabled = false;
+          btn.textContent = "Admit Student";
+          toast(name + " admitted to Class " + cls);
+        }).catch(function (e) {
+          sec.signOut().catch(function () { return null; });
+          err.textContent = authError(e);
+          btn.disabled = false;
+          btn.textContent = "Admit Student";
         });
-        if (teacherClass === cls) resetMarks();
-        save();
-        pendingPhotos.ns = "";
-        $("ns-photo-preview").innerHTML = "";
-        $("ns-name").value = ""; $("ns-father").value = ""; $("ns-roll").value = "";
-        $("ns-email").value = ""; $("ns-pass").value = ""; $("ns-phone").value = ""; $("ns-photo").value = "";
-        toast(name + " admitted to Class " + cls);
-        renderTeacher();
       });
 
       function renderMyStudents() {
         var box = $("my-students");
+        if (!box) return;
         box.innerHTML = "";
         var roster = classStudents(teacherClass);
         if (!roster.length) {
           box.innerHTML = '<p class="empty">Class ' + teacherClass + ' mein abhi koi student nahi.</p>';
           return;
         }
-        roster.forEach(function (s) {
-          box.appendChild(dirCard(s, [
-            "Class " + s.cls,
-            s.roll ? "Roll " + s.roll : "",
-            s.father ? "S/o " + s.father : "",
-            s.email, s.phone ? "Parent: " + s.phone : ""
-          ]));
-        });
+        roster.forEach(function (s) { box.appendChild(dirCard(s, studentMeta(s))); });
       }
 
       /* ----- Teacher: homework assign + check ----- */
@@ -1565,16 +1997,25 @@
         var err = $("hw-error");
         err.textContent = "";
         if (!subject || !text) { err.textContent = "Subject aur homework dono likho."; return; }
-        DB.homework.unshift({ id: uid(), subject: subject, text: text, due: due, cls: teacherClass, doneBy: {}, checked: false });
-        save();
-        $("hw-subject").value = ""; $("hw-text").value = ""; $("hw-due").value = "";
-        toast("Homework assigned to Class " + teacherClass);
-        renderTeacher();
+        var btn = this;
+        btn.disabled = true;
+        fdb.collection("homework").add({
+          subject: subject, text: text, due: due, cls: teacherClass,
+          doneBy: {}, checked: false, createdAt: Date.now()
+        }).then(function () {
+          $("hw-subject").value = ""; $("hw-text").value = ""; $("hw-due").value = "";
+          btn.disabled = false;
+          toast("Homework assigned to Class " + teacherClass);
+        }).catch(function () {
+          btn.disabled = false;
+          err.textContent = "Homework save nahi hua — internet check karo.";
+        });
       });
       function renderHomeworkCheck() {
         var box = $("hw-check-list");
+        if (!box) return;
         box.innerHTML = "";
-        var items = DB.homework.filter(function (h) { return h.cls === teacherClass; });
+        var items = S.homework.filter(function (h) { return h.cls === teacherClass; });
         if (!items.length) { box.innerHTML = '<p class="empty">Class ' + teacherClass + ' ke liye abhi koi homework nahi.</p>'; return; }
         items.forEach(function (h) {
           var roster = classStudents(teacherClass);
@@ -1592,20 +2033,16 @@
           var btn = row.querySelector(".acts .btn");
           btn.textContent = h.checked ? "Checked ✓ — Undo" : "Mark Checked ✓";
           btn.addEventListener("click", function () {
-            h.checked = !h.checked;
-            save();
-            toast(h.checked ? "Homework checked ✓" : "Check hata diya");
-            renderTeacher();
+            fdb.collection("homework").doc(h.id).update({ checked: !h.checked }).then(function () {
+              toast(h.checked ? "Check hata diya" : "Homework checked ✓");
+            }).catch(function () { toast("Save nahi hua — internet check karo"); });
           });
           box.appendChild(row);
         });
       }
 
-      /* ---------- Student ---------- */
-      function currentStudent() {
-        var s = session();
-        return s && s.role === "student" ? findStudent(s.email) : null;
-      }
+      /* ================= Student ================= */
+      function currentStudent() { return S.myStudent; }
       function renderStudent() {
         var st = currentStudent();
         if (!st) return;
@@ -1616,14 +2053,16 @@
           ["Class", "Class " + st.cls],
           ["Roll No.", st.roll],
           ["Father", st.father],
+          ["Date of Birth", st.dob ? fmtDob(st.dob) : ""],
+          ["Address", st.address],
           ["Email", st.email],
           ["Parent Mobile", st.phone],
           ["Admitted by", st.addedBy]
         ]);
 
-        var mine = DB.submissions.filter(function (x) {
-          return x.status === "approved" && x.cls === st.cls && (st.id in x.records);
-        }).sort(function (a, b) { return b.date.localeCompare(a.date); });
+        var mine = S.submissions.filter(function (x) {
+          return x.status === "approved" && x.cls === st.cls && x.records && (st.id in x.records);
+        }).sort(function (a, b) { return (b.date || "").localeCompare(a.date || ""); });
 
         if (mine.length) {
           var p = mine.filter(function (x) { return x.records[st.id] === "P"; }).length;
@@ -1646,7 +2085,7 @@
 
         var hw = $("hw-list");
         hw.innerHTML = "";
-        var myHw = DB.homework.filter(function (h) { return h.cls === st.cls; });
+        var myHw = S.homework.filter(function (h) { return h.cls === st.cls; });
         if (!myHw.length) hw.innerHTML = '<p class="empty">Abhi koi homework nahi. Teacher homework de ga to yahan aayega.</p>';
         myHw.forEach(function (h) {
           if (!h.doneBy) h.doneBy = {};
@@ -1660,19 +2099,20 @@
           row.querySelector("b").textContent = h.subject;
           row.querySelector("span").textContent = h.text + " · Due: " + h.due;
           row.querySelector(".hw-check").addEventListener("click", function () {
-            if (h.doneBy[st.id]) delete h.doneBy[st.id];
-            else h.doneBy[st.id] = true;
-            save();
-            renderStudent();
-            if (h.doneBy[st.id]) toast("Homework done — well done!");
+            var newDone = Object.assign({}, h.doneBy);
+            if (newDone[st.id]) delete newDone[st.id];
+            else newDone[st.id] = true;
+            fdb.collection("homework").doc(h.id).update({ doneBy: newDone }).then(function () {
+              if (newDone[st.id]) toast("Homework done — well done!");
+            }).catch(function () { toast("Save nahi hua — internet check karo"); });
           });
           hw.appendChild(row);
         });
 
         var board = $("notice-board");
         board.innerHTML = "";
-        if (!DB.notices.length) board.innerHTML = '<p class="empty">Abhi koi notice nahi. Principal notice bheje ga to yahan aayega.</p>';
-        DB.notices.forEach(function (n) {
+        if (!S.notices.length) board.innerHTML = '<p class="empty">Abhi koi notice nahi. Principal notice bheje ga to yahan aayega.</p>';
+        S.notices.forEach(function (n) {
           var d = document.createElement("div");
           d.className = "notice";
           if (n.lang === "ur") { d.dir = "rtl"; d.lang = "ur"; }
@@ -1684,7 +2124,7 @@
 
         var mt = $("my-teachers");
         mt.innerHTML = "";
-        var myTeachers = DB.teachers.filter(function (t) { return t.status === "approved" && t.cls === st.cls; });
+        var myTeachers = S.users.filter(function (t) { return t.role === "teacher" && t.status === "approved" && t.cls === st.cls; });
         if (!myTeachers.length) mt.innerHTML = '<p class="empty">Abhi tumhari class ka koi teacher nahi.</p>';
         myTeachers.forEach(function (t) {
           mt.appendChild(dirCard(t, [
@@ -1696,11 +2136,13 @@
       }
       ownPhotoChange("s-photo-input", function (url) {
         var st = currentStudent();
-        if (st) st.photo = url;
-        renderStudent();
+        if (!st) return;
+        fdb.collection("students").doc(st.id).update({ photo: url }).then(function () {
+          toast("Photo update ho gayi");
+        }).catch(function () { toast("Photo save nahi hui — internet check karo"); });
       });
 
-      /* ---------- AI Teacher ---------- */
+      /* ---------- AI Teacher (Demo) ---------- */
       var aiClass = "6";
       $("ai-class-toggle").querySelectorAll("button").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -1751,37 +2193,35 @@
       $("ask-input").addEventListener("keydown", function (e) { if (e.key === "Enter") askAI(); });
       addMsg("Assalam-o-Alaikum! I am your AI Teacher (Demo). Pick a Class 6, 7 or 8 question below, or type your own.", "bot");
 
-      /* ---------- Restore session / first paint ---------- */
+      /* ---------- First paint ---------- */
       renderHome();
-      if (DB.session && DB.session.role) {
-        var okSession =
-          (DB.session.role === "principal" && DB.principal && DB.principal.email === DB.session.email) ||
-          (DB.session.role === "teacher" && !!findTeacher(DB.session.email)) ||
-          (DB.session.role === "student" && !!findStudent(DB.session.email));
-        if (okSession) showScreen(DB.session.role);
-        else { DB.session = null; save(); }
+      if (!FB_OK) {
+        toast("Firebase load nahi hua — internet check kar ke page dobara kholo. Login ke liye internet zaroori hai.");
       }
 
-      /* ---------- Channel popup ---------- */
-      var popupShown = false;
-      setTimeout(function () {
-        if (popupShown) return;
-        popupShown = true;
-        var p = $("channel-popup");
-        p.classList.add("show");
-        p.setAttribute("aria-hidden", "false");
-      }, 2500);
-      $("popup-later").addEventListener("click", function () {
+      /* ---------- Channel popup (dismissal yaad rehta hai) ---------- */
+      function hidePopup() {
         var p = $("channel-popup");
         p.classList.remove("show");
         p.setAttribute("aria-hidden", "true");
+      }
+      if (lsGet("ss_popup_dismissed") !== "1") {
+        setTimeout(function () {
+          if (lsGet("ss_popup_dismissed") === "1") return;
+          var p = $("channel-popup");
+          p.classList.add("show");
+          p.setAttribute("aria-hidden", "false");
+        }, 2500);
+      }
+      $("popup-later").addEventListener("click", function () {
+        lsSet("ss_popup_dismissed", "1");
+        hidePopup();
       });
       document.querySelector(".popup .join").addEventListener("click", function () {
-        var p = $("channel-popup");
-        p.classList.remove("show");
-        p.setAttribute("aria-hidden", "true");
+        lsSet("ss_popup_dismissed", "1");
+        hidePopup();
       });
     </script>
-  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+    <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
 </body>
 </html>

@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <title>Smart School</title>
     <style>
       :root {
@@ -323,9 +325,7 @@
         *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       }
     </style>
-  <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-</head>
+  </head>
   <body>
     <div class="wrap">
 
@@ -435,7 +435,7 @@
           <label class="f" for="nt-email">Teacher email</label>
           <input type="email" id="nt-email" placeholder="teacher@email.com" autocomplete="off" />
           <label class="f" for="nt-pass">Password (teacher ke liye)</label>
-          <input type="text" id="nt-pass" placeholder="e.g. teacher123" autocomplete="off" />
+          <input type="password" id="nt-pass" placeholder="e.g. teacher123" autocomplete="off" />
           <label class="f" for="nt-class">Class</label>
           <select id="nt-class">
             <option value="6">Class 6</option>
@@ -491,7 +491,7 @@
         <div class="card">
           <label class="f" for="ns-name">Student name</label>
           <input type="text" id="ns-name" placeholder="e.g. Omar Farooq" autocomplete="off" />
-          <label class="f" for="ns-email">Student email (login ke liye)</label>
+          <label class="f" for="ns-email">Student email (login ke liye — zaroori hai)</label>
           <input type="email" id="ns-email" placeholder="student@email.com" autocomplete="off" />
           <label class="f" for="ns-pass">Password (student ke liye)</label>
           <input type="text" id="ns-pass" placeholder="e.g. student123" autocomplete="off" />
@@ -683,6 +683,18 @@
         (db.homework || []).forEach(function (h) {
           if (!h.doneBy) { h.doneBy = {}; if (h.done) h.doneBy[db.me ? db.me.name : ""] = true; delete h.done; }
           if (h.checked == null) h.checked = false;
+          // Done-status student ki unique account id se keyed hai, naam se
+          // nahi. Purana naam-keyed data jahan account mile wahan id par
+          // shift kar do, taake do same-name students alag-alag rahein.
+          var migrated = {};
+          Object.keys(h.doneBy).forEach(function (k) {
+            if (k === "") return;
+            var acct = (db.accounts || []).filter(function (a) {
+              return a.role === "student" && a.name === k && (h.cls === "all" || a.cls === h.cls);
+            })[0];
+            migrated[acct ? acct.id : k] = h.doneBy[k];
+          });
+          h.doneBy = migrated;
         });
         return db;
       }
@@ -734,6 +746,15 @@
         email = normEmail(email);
         return DB.accounts.filter(function (a) { return a.email === email; })[0] || null;
       }
+      // Roster ke naam ko us student ki unique account id mein badlo —
+      // homework done-status isi id se keyed hai, taake alag classes ke
+      // same-name students ek dusre ke "done" na ginayein.
+      function studentKey(cls, name) {
+        var acct = DB.accounts.filter(function (a) {
+          return a.role === "student" && a.name === name && a.cls === cls;
+        })[0];
+        return acct ? acct.id : name;
+      }
       function session() { return DB.session; }
 
       function showScreen(name) {
@@ -759,8 +780,10 @@
       roleCards.forEach(function (c) {
         c.addEventListener("click", function () {
           var role = c.getAttribute("data-role");
-          if (DB.session && DB.session.role === role) showScreen(role);
-          else openLogin(role);
+          // Har role entry apne login se guzregi: koi bhi purana session
+          // pehle clear karo, taake bina login dashboard na khule.
+          if (DB.session) { DB.session = null; save(); }
+          openLogin(role);
         });
       });
       document.querySelectorAll("[data-back]").forEach(function (b) {
@@ -1100,13 +1123,12 @@
         var err = $("ns-error");
         err.textContent = "";
         if (!name) { err.textContent = "Student ka naam likho."; return; }
+        if (!email) { err.textContent = "Student ki email zaroori hai — email ke baghair login account nahi banta."; return; }
+        if (email.indexOf("@") === -1 || email.indexOf(".") === -1) { err.textContent = "Sahi email likho."; return; }
+        if (email === PRINCIPAL_EMAIL || findAccount(email)) { err.textContent = "Ye email pehle se registered hai."; return; }
         if (DB.classes[cls].indexOf(name) !== -1) { err.textContent = "Ye student pehle se Class " + cls + " mein hai."; return; }
-        if (email) {
-          if (email.indexOf("@") === -1 || email.indexOf(".") === -1) { err.textContent = "Sahi email likho, ya email khaali chhor do."; return; }
-          if (email === PRINCIPAL_EMAIL || findAccount(email)) { err.textContent = "Ye email pehle se registered hai."; return; }
-        }
         DB.classes[cls].push(name);
-        if (email) DB.accounts.push({ id: uid(), role: "student", name: name, email: email, pass: pass, cls: cls, status: "approved" });
+        DB.accounts.push({ id: uid(), role: "student", name: name, email: email, pass: pass, cls: cls, status: "approved" });
         if (teacherClass === cls) resetMarks();
         save();
         $("ns-name").value = ""; $("ns-email").value = ""; $("ns-pass").value = "";
@@ -1135,7 +1157,7 @@
         if (!items.length) { box.innerHTML = '<p class="empty">Class ' + teacherClass + ' ke liye koi homework nahi.</p>'; return; }
         items.forEach(function (h) {
           var roster = DB.classes[teacherClass];
-          var doneNames = roster.filter(function (n) { return h.doneBy && h.doneBy[n]; });
+          var doneNames = roster.filter(function (n) { return h.doneBy && h.doneBy[studentKey(teacherClass, n)]; });
           var row = document.createElement("div");
           row.className = "hw-check-row";
           row.innerHTML = '<div class="row"><span class="cls"></span>' +
@@ -1162,6 +1184,9 @@
       function renderStudent() {
         var s = session();
         if (s) DB.me = { cls: (findAccount(s.email) || DB.me).cls || DB.me.cls, name: s.name };
+        // Homework done-status is student ki unique account id se keyed hai
+        var myAcct = s ? findAccount(s.email) : null;
+        var myKey = myAcct ? myAcct.id : DB.me.name;
         $("me-who").textContent = DB.me.name.split(" ")[0] + " · Class " + DB.me.cls;
         $("me-name-big").textContent = DB.me.name;
         $("me-sub").textContent = "Class " + DB.me.cls + (s && s.email ? " · " + s.email : "");
@@ -1195,7 +1220,7 @@
         if (!myHw.length) hw.innerHTML = '<p class="empty">No homework yet.</p>';
         myHw.forEach(function (h) {
           if (!h.doneBy) h.doneBy = {};
-          var done = !!h.doneBy[DB.me.name];
+          var done = !!h.doneBy[myKey];
           var row = document.createElement("div");
           row.className = "hw-row" + (done ? " done" : "");
           row.innerHTML = '<button type="button" class="hw-check' + (done ? " done" : "") + '" aria-label="Mark homework done">' +
@@ -1205,11 +1230,11 @@
           row.querySelector("b").textContent = h.subject;
           row.querySelector("span").textContent = h.text + " · Due: " + h.due;
           row.querySelector(".hw-check").addEventListener("click", function () {
-            if (h.doneBy[DB.me.name]) delete h.doneBy[DB.me.name];
-            else h.doneBy[DB.me.name] = true;
+            if (h.doneBy[myKey]) delete h.doneBy[myKey];
+            else h.doneBy[myKey] = true;
             save();
             renderStudent();
-            if (h.doneBy[DB.me.name]) toast("Homework done — well done!");
+            if (h.doneBy[myKey]) toast("Homework done — well done!");
           });
           hw.appendChild(row);
         });
@@ -1308,6 +1333,8 @@
         p.setAttribute("aria-hidden", "true");
       });
     </script>
-  <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
-</body>
+  <script>
+      if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js"); }
+    </script>
+  </body>
 </html>

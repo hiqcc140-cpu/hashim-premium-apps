@@ -1,5 +1,5 @@
 /* Smart School service worker — fully offline app shell cache. */
-var CACHE = "sch-v5";
+var CACHE = "sch-v6";
 var SHELL = [
   "./",
   "./index.html",

@@ -1,11 +1,13 @@
 /* Smart School service worker — fully offline app shell cache. */
-var CACHE = "sch-v6";
+var CACHE = "sch-v7";
 var SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./assets/brand-logo.png",
+  "./assets/favicon.png"
 ];
 
 self.addEventListener("install", function (event) {

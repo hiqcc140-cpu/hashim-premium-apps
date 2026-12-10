@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#142B4A" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta name="color-scheme" content="light dark" />
     <script>
       (function () {
@@ -13,11 +15,9 @@
         } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
       })();
     </script>
-    <link rel="icon" href="data:," />
-    <title>Smart School</title>
-    <meta name="theme-color" content="#142B4A" />
-    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="apple-touch-icon" href="icon-192.png" />
+    <title>Smart School</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -100,8 +100,14 @@
       }
       .pubnav .pn-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #fff; font-size: 1.02rem; min-width: 0; }
       .pubnav .pn-brand img { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; background: rgba(255,255,255,0.15); }
-      .pubnav .pn-brand .pn-mark { width: 36px; height: 36px; border-radius: 9px; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-      .pubnav .pn-brand .pn-mark svg { width: 20px; height: 20px; }
+      .pubnav .pn-brand .pn-mark { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; border: 2px solid rgba(255,255,255,0.55); }
+      .pubnav .pn-brand .pn-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .brand-head { text-align: center; margin: 16px 0 4px; }
+      .brand-head img { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: var(--shadow); }
+      .brand-head .bh-name { margin: 8px 0 0; font-weight: 800; font-size: 1.15rem; color: var(--brand-dark); }
+      :root[data-theme="dark"] .brand-head .bh-name { color: var(--ink); }
+      .brand-head .bh-tag { margin: 2px 0 0; color: var(--gold); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; }
+      .hero .hero-logo { width: 104px; height: 104px; border-radius: 50%; object-fit: cover; background: #fff; display: block; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
       .pubnav .pn-links { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; align-items: center; }
       .pubnav .pn-links button {
         border: 0; background: transparent; color: var(--nav-ink); font-weight: 600; font-size: 0.88rem;
@@ -220,6 +226,7 @@
       .topbar .back:active, .topbar .logout:active { transform: scale(0.96); }
       .topbar .logout { color: var(--red); margin-left: auto; }
       .topbar h2 { margin: 0; font-size: 1.22rem; }
+      .topbar .tb-logo { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #fff; border: 1px solid var(--line); flex: 0 0 auto; display: block; }
       .topbar .who { margin-left: auto; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
       .topbar .who + .logout { margin-left: 0; }
       .topbar .who + .icon-btn { margin-left: 0; }
@@ -249,6 +256,8 @@
       .side.open { transform: none; box-shadow: 0 0 60px rgba(0,0,0,0.4); }
       .side .side-brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 14px; color: #fff; font-weight: 800; }
       .side .side-brand img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; background: rgba(255,255,255,0.15); }
+      .side .side-logo { display: inline-flex; flex: 0 0 auto; }
+      .side .side-logo img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #fff; display: block; }
       .side .side-brand small { display: block; font-weight: 600; color: var(--nav-ink); font-size: 0.74rem; }
       .side nav { display: grid; gap: 3px; }
       .side nav button {
@@ -667,7 +676,7 @@
         <nav class="pubnav" aria-label="Public website">
           <span class="pn-brand">
             <img id="home-school-logo" alt="School logo" style="display:none" />
-            <span class="pn-mark" id="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg></span>
+            <span class="pn-mark" id="brand-mark"><img src="assets/brand-logo.png" alt="Smart School logo" /></span>
             <span><span id="home-app-title">Smart School</span><span id="home-school-loc" style="display:none; font-weight:600; font-size:0.74rem; color:#a9c8e8"></span></span>
           </span>
           <span class="pn-links" id="pub-links">
@@ -687,6 +696,7 @@
         <p id="home-school-name" style="display:none"></p>
 
         <div class="hero">
+          <img class="hero-logo" src="assets/brand-logo.png" alt="Smart School logo" />
           <h1 id="hero-title">Smart School — a complete school management system</h1>
           <p id="hero-sub">Admissions, attendance, homework, examinations, results, fees and notifications — managed in one secure platform for the Principal, teachers, students and parents.</p>
           <div class="h-acts">
@@ -816,7 +826,7 @@
         <nav class="pubnav" aria-label="Public website">
           <span class="pn-brand">
             <img id="page-school-logo" alt="School logo" style="display:none" />
-            <span class="pn-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg></span>
+            <span class="pn-mark" id="page-brand-mark"><img src="assets/brand-logo.png" alt="Smart School logo" /></span>
             <span id="page-school-name">Smart School</span>
           </span>
           <span class="pn-links">
@@ -846,6 +856,7 @@
           <button class="back" data-back>‹ Home</button>
           <h2>School Setup</h2>
         </div>
+        <div class="brand-head"><img src="assets/brand-logo.png" alt="Smart School logo" /><p class="bh-name">Smart School</p><p class="bh-tag">Learn • Grow • Succeed</p></div>
         <div class="card">
           <div class="steps" aria-hidden="true">
             <span class="step on">Step 1 · Your Details</span>
@@ -868,18 +879,6 @@
             <input type="file" id="su-photo" accept="image/*" data-photo-for="su" />
           </div>
           <div class="phone-box">
-            <p class="hint" style="margin:0 0 6px"><b>Verify by phone (alternative):</b> You can verify with a real SMS code sent to your mobile number above, instead of the email link. Whichever you complete first unlocks Step 2. Use your number in international format if needed (e.g. +92 3xx xxxxxxx).</p>
-            <button class="btn ghost block" id="su-phone-send" type="button">Send SMS Code</button>
-            <div id="su-phone-code-wrap" style="display:none">
-              <label class="f" for="su-phone-code">SMS Code</label>
-              <input type="text" id="su-phone-code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" />
-              <button class="btn block" id="su-phone-verify" type="button" style="margin-top:10px">Verify SMS Code</button>
-            </div>
-            <p class="form-ok" id="su-phone-msg" style="display:none"></p>
-            <p class="form-err" id="su-phone-err"></p>
-            <div id="recaptcha-container-su"></div>
-          </div>
-          <div class="phone-box">
             <p class="hint" style="margin:0 0 6px"><b>Platform Super Admin (optional):</b> A Super Admin manages the whole platform (all schools, accounts, approvals, logs and backups). It can only be created here, during this first secure setup — never from a public registration. Leave blank to skip; the Principal remains the top admin of this school.</p>
             <label class="f" for="su-sa-email">Super Admin Email <span class="opt">(optional)</span></label>
             <input type="email" id="su-sa-email" placeholder="superadmin@email.com" autocomplete="off" />
@@ -888,7 +887,7 @@
           </div>
           <p class="form-err" id="su-error"></p>
           <button class="btn block" id="su-btn" style="margin-top:12px">Create Account</button>
-          <p class="hint">Firebase will email you a <b>verification link</b> — tap it to verify, then step 2 opens: school logo, school name and location. A Principal account never needs anyone's approval — once verified, you go straight to Step 2. You may verify by email link <b>or</b> by phone SMS code, whichever you complete first.</p>
+          <p class="hint">Firebase will email you a <b>verification link</b> — tap it to verify, then come back here and press <b>I've Verified — Check Again</b>: step 2 opens straight away (school logo, school name and location). A Principal account never needs anyone's approval. Your mobile number above is saved on your profile only — it is not used for verification or login.</p>
         </div>
       </section>
 
@@ -927,6 +926,7 @@
           <button class="back" data-back>‹ Home</button>
           <h2 id="login-title">Login</h2>
         </div>
+        <div class="brand-head"><img src="assets/brand-logo.png" alt="Smart School logo" /><p class="bh-name">Smart School</p><p class="bh-tag">Learn • Grow • Succeed</p></div>
 
         <div class="card">
           <h3 id="login-card-title">Login</h3>
@@ -940,20 +940,6 @@
             <button class="link-btn" id="forgot-btn" type="button">Forgot password?</button>
           </div>
           <p class="form-ok" id="forgot-ok" style="display:none"></p>
-          <div class="phone-box" id="phone-login-box">
-            <p class="hint" style="margin:0 0 6px"><b>Or log in with your mobile number:</b> we send a real SMS code (Firebase Phone Auth). This works when the mobile number is already linked to your account — link it once from the verification screen after an email login. Pakistan numbers: use +92 format.</p>
-            <label class="f" for="li-phone">Mobile number</label>
-            <input type="tel" id="li-phone" placeholder="+92 3xx xxxxxxx" autocomplete="off" />
-            <button class="btn ghost block" id="li-phone-send" type="button" style="margin-top:8px">Send SMS Code</button>
-            <div id="li-phone-code-wrap" style="display:none">
-              <label class="f" for="li-phone-code">SMS Code</label>
-              <input type="text" id="li-phone-code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" />
-              <button class="btn block" id="li-phone-verify" type="button" style="margin-top:10px">Verify &amp; Login</button>
-            </div>
-            <p class="form-ok" id="li-phone-msg" style="display:none"></p>
-            <p class="form-err" id="li-phone-err"></p>
-            <div id="recaptcha-container-li"></div>
-          </div>
           <p class="hint" id="login-hint"></p>
           <button class="link-btn" id="setup-link" type="button" style="display:none">Need a new Principal account? School Setup ›</button>
         </div>
@@ -1015,38 +1001,26 @@
           <button class="back" data-back>‹ Home</button>
           <h2 id="gate-heading">Smart School</h2>
         </div>
+        <div class="brand-head"><img src="assets/brand-logo.png" alt="Smart School logo" /><p class="bh-name">Smart School</p><p class="bh-tag">Learn • Grow • Succeed</p></div>
         <div class="card">
           <h3 id="gate-title"></h3>
           <p class="hint" id="gate-msg" style="margin-top:0; font-size:0.92rem;"></p>
-          <div class="phone-box" id="gate-phone-box" style="display:none">
-            <p class="hint" style="margin:0 0 6px"><b>Or verify by phone:</b> Get a real 6-digit SMS code on your mobile number and enter it here. Email link or SMS code — whichever you complete first verifies your account.</p>
-            <label class="f" for="gate-phone">Mobile number</label>
-            <input type="tel" id="gate-phone" placeholder="+92 3xx xxxxxxx" autocomplete="off" />
-            <button class="btn ghost block" id="gate-phone-send" type="button" style="margin-top:8px">Send SMS Code</button>
-            <div id="gate-phone-code-wrap" style="display:none">
-              <label class="f" for="gate-phone-code">SMS Code</label>
-              <input type="text" id="gate-phone-code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" />
-              <button class="btn block" id="gate-phone-verify" type="button" style="margin-top:10px">Verify SMS Code</button>
-            </div>
-            <p class="form-ok" id="gate-phone-msg" style="display:none"></p>
-            <p class="form-err" id="gate-phone-err"></p>
-            <div id="recaptcha-container-gate"></div>
-          </div>
           <div class="gate-acts">
             <button class="btn block" id="gate-resend" type="button" style="display:none">Resend Verification Email</button>
             <button class="btn block" id="gate-check" type="button" style="display:none">Check Again</button>
             <button class="btn ghost block" id="gate-logout" type="button">Logout</button>
           </div>
           <p class="form-ok" id="gate-ok" style="display:none"></p>
+          <p class="form-err" id="gate-err"></p>
         </div>
       </section>
 
       <!-- ============ PRINCIPAL ============ -->
       <section class="screen" id="screen-principal">
-        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2>Principal</h2><span class="who">Dashboard</span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
+        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="tb-logo" src="assets/brand-logo.png" alt="Smart School logo" /><h2>Principal</h2><span class="who">Dashboard</span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
 
         <div class="dash">
-          <aside class="side" id="side-principal"><div class="side-brand"><span class="side-logo"></span><span><span class="side-school-name">Smart School</span><small>Principal Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button><button type="button" data-view="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>Approvals</span></button><button type="button" data-view="teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Teachers</span></button><button type="button" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span>Students</span></button><button type="button" data-view="parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Parents</span></button><div class="side-sec">Academic</div><button type="button" data-view="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Exams & Results</span></button><button type="button" data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable & Subjects</span></button><button type="button" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg><span>Fees</span></button><div class="side-sec">School</div><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button><button type="button" data-view="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Events & Calendar</span></button><button type="button" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Library</span></button><button type="button" data-view="transport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/></svg><span>Transport</span></button><button type="button" data-view="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/></svg><span>Laboratory</span></button><button type="button" data-view="sports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg><span>Sports</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Leave Applications</span></button><button type="button" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Reports & Logs</span></button><button type="button" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14 5.1L13.7 2.6h-3.4L10 5.1a7 7 0 0 0-2.5 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.5 1.44l.3 2.5h3.4l.3-2.5a7 7 0 0 0 2.5-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg><span>Settings</span></button></nav></aside>
+          <aside class="side" id="side-principal"><div class="side-brand"><span class="side-logo"><img src="assets/brand-logo.png" alt="Smart School logo" /></span><span><span class="side-school-name">Smart School</span><small>Principal Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button><button type="button" data-view="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>Approvals</span></button><button type="button" data-view="teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Teachers</span></button><button type="button" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span>Students</span></button><button type="button" data-view="parents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Parents</span></button><div class="side-sec">Academic</div><button type="button" data-view="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Exams & Results</span></button><button type="button" data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable & Subjects</span></button><button type="button" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg><span>Fees</span></button><div class="side-sec">School</div><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button><button type="button" data-view="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Events & Calendar</span></button><button type="button" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Library</span></button><button type="button" data-view="transport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/></svg><span>Transport</span></button><button type="button" data-view="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/></svg><span>Laboratory</span></button><button type="button" data-view="sports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg><span>Sports</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Leave Applications</span></button><button type="button" data-view="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Reports & Logs</span></button><button type="button" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14 5.1L13.7 2.6h-3.4L10 5.1a7 7 0 0 0-2.5 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.5 1.44l.3 2.5h3.4l.3-2.5a7 7 0 0 0 2.5-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg><span>Settings</span></button></nav></aside>
           <div class="dash-main">
             <div class="modview on" data-view="overview">
         <div class="card school-head" id="school-head" style="display:none">
@@ -1436,10 +1410,10 @@
 
       <!-- ============ TEACHER ============ -->
       <section class="screen" id="screen-teacher">
-        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2>Teacher</h2><span class="who" id="teacher-who"></span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
+        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="tb-logo" src="assets/brand-logo.png" alt="Smart School logo" /><h2>Teacher</h2><span class="who" id="teacher-who"></span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
 
         <div class="dash">
-          <aside class="side" id="side-teacher"><div class="side-brand"><span class="side-logo"></span><span><span class="side-school-name">Smart School</span><small>Teacher Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>My Profile</span></button><button type="button" data-view="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>Attendance</span></button><button type="button" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span>My Students</span></button><button type="button" data-view="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Homework</span></button><div class="side-sec">Teaching</div><button type="button" data-view="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Tests & Marks</span></button><button type="button" data-view="materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Study Materials</span></button><button type="button" data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Leave</span></button><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button></nav></aside>
+          <aside class="side" id="side-teacher"><div class="side-brand"><span class="side-logo"><img src="assets/brand-logo.png" alt="Smart School logo" /></span><span><span class="side-school-name">Smart School</span><small>Teacher Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>My Profile</span></button><button type="button" data-view="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>Attendance</span></button><button type="button" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/></svg><span>My Students</span></button><button type="button" data-view="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Homework</span></button><div class="side-sec">Teaching</div><button type="button" data-view="exams"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Tests & Marks</span></button><button type="button" data-view="materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Study Materials</span></button><button type="button" data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Leave</span></button><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button></nav></aside>
           <div class="dash-main">
             <div class="modview on" data-view="overview">
         <div class="school-strip" id="t-school-strip" style="display:none"></div>
@@ -1677,10 +1651,10 @@
 
       <!-- ============ STUDENT ============ -->
       <section class="screen" id="screen-student">
-        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2>Student</h2><span class="who" id="me-who"></span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
+        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="tb-logo" src="assets/brand-logo.png" alt="Smart School logo" /><h2>Student</h2><span class="who" id="me-who"></span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
 
         <div class="dash">
-          <aside class="side" id="side-student"><div class="side-brand"><span class="side-logo"></span><span><span class="side-school-name">Smart School</span><small>Student Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>My Profile</span></button><button type="button" data-view="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Homework</span></button><button type="button" data-view="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Results</span></button><button type="button" data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable</span></button><button type="button" data-view="materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Study Materials</span></button><div class="side-sec">School</div><button type="button" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg><span>My Fees</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Leave</span></button><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button><button type="button" data-view="teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>My Teachers</span></button><button type="button" data-view="certs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>ID Card & Certificates</span></button><button type="button" data-view="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>AI Teacher</span></button></nav></aside>
+          <aside class="side" id="side-student"><div class="side-brand"><span class="side-logo"><img src="assets/brand-logo.png" alt="Smart School logo" /></span><span><span class="side-school-name">Smart School</span><small>Student Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>My Profile</span></button><button type="button" data-view="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Homework</span></button><button type="button" data-view="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Results</span></button><button type="button" data-view="timetable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Timetable</span></button><button type="button" data-view="materials"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Study Materials</span></button><div class="side-sec">School</div><button type="button" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg><span>My Fees</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Leave</span></button><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button><button type="button" data-view="teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>My Teachers</span></button><button type="button" data-view="certs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>ID Card & Certificates</span></button><button type="button" data-view="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>AI Teacher</span></button></nav></aside>
           <div class="dash-main">
             <div class="modview on" data-view="overview">
         <div class="school-strip" id="s-school-strip" style="display:none"></div>
@@ -1833,9 +1807,9 @@
 
       <!-- ============ PARENT ============ -->
       <section class="screen" id="screen-parent">
-        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2>Parent</h2><span class="who" id="parent-who"></span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
+        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="tb-logo" src="assets/brand-logo.png" alt="Smart School logo" /><h2>Parent</h2><span class="who" id="parent-who"></span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
         <div class="dash">
-          <aside class="side" id="side-parent"><div class="side-brand"><span class="side-logo"></span><span><span class="side-school-name">Smart School</span><small>Parent Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>My Children</span></button><button type="button" data-view="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Homework</span></button><button type="button" data-view="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Results</span></button><button type="button" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg><span>Fees & Challans</span></button><div class="side-sec">School</div><button type="button" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendar & Events</span></button><button type="button" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Messages</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Leave</span></button><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button></nav></aside>
+          <aside class="side" id="side-parent"><div class="side-brand"><span class="side-logo"><img src="assets/brand-logo.png" alt="Smart School logo" /></span><span><span class="side-school-name">Smart School</span><small>Parent Portal</small></span></div><nav><div class="side-sec">Main</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>My Children</span></button><button type="button" data-view="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Homework</span></button><button type="button" data-view="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>Results</span></button><button type="button" data-view="fees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg><span>Fees & Challans</span></button><div class="side-sec">School</div><button type="button" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Calendar & Events</span></button><button type="button" data-view="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span>Messages</span></button><button type="button" data-view="leaves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Leave</span></button><button type="button" data-view="comms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span></button></nav></aside>
           <div class="dash-main">
             <div class="modview on" data-view="overview">
         <div class="school-strip" id="par-school-strip" style="display:none"></div>
@@ -1915,9 +1889,9 @@
 
       <!-- ============ SUPER ADMIN ============ -->
       <section class="screen" id="screen-superadmin">
-        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h2>Super Admin</h2><span class="who">Dashboard</span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
+        <div class="topbar"><button class="icon-btn burger" type="button" data-burger aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><img class="tb-logo" src="assets/brand-logo.png" alt="Smart School logo" /><h2>Super Admin</h2><span class="who">Dashboard</span><button class="icon-btn" type="button" data-bell aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span class="bdg" data-bell-badge style="display:none">0</span></button><button class="theme-btn plain" type="button" data-theme-toggle aria-label="Switch light / dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></button><button class="logout" data-logout>Logout</button></div>
         <div class="dash">
-          <aside class="side" id="side-superadmin"><div class="side-brand"><span class="side-logo"></span><span><span class="side-school-name">Smart School</span><small>Platform Administration</small></span></div><nav><div class="side-sec">Platform</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button><button type="button" data-view="schools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Schools</span></button><button type="button" data-view="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Users & Roles</span></button><button type="button" data-view="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>Approvals</span></button><div class="side-sec">Manage</div><button type="button" data-view="announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Global Announcements</span></button><button type="button" data-view="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Analytics</span></button><button type="button" data-view="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Activity Logs</span></button><button type="button" data-view="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Backup & Export</span></button><button type="button" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14 5.1L13.7 2.6h-3.4L10 5.1a7 7 0 0 0-2.5 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.5 1.44l.3 2.5h3.4l.3-2.5a7 7 0 0 0 2.5-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg><span>System Settings</span></button></nav></aside>
+          <aside class="side" id="side-superadmin"><div class="side-brand"><span class="side-logo"><img src="assets/brand-logo.png" alt="Smart School logo" /></span><span><span class="side-school-name">Smart School</span><small>Platform Administration</small></span></div><nav><div class="side-sec">Platform</div><button type="button" data-view="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button><button type="button" data-view="schools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><span>Schools</span></button><button type="button" data-view="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Users & Roles</span></button><button type="button" data-view="approvals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg><span>Approvals</span></button><div class="side-sec">Manage</div><button type="button" data-view="announcements"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg><span>Global Announcements</span></button><button type="button" data-view="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Analytics</span></button><button type="button" data-view="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Activity Logs</span></button><button type="button" data-view="backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Backup & Export</span></button><button type="button" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95A7 7 0 0 0 14 5.1L13.7 2.6h-3.4L10 5.1a7 7 0 0 0-2.5 1.44l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.5 1.44l.3 2.5h3.4l.3-2.5a7 7 0 0 0 2.5-1.44l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4z"/></svg><span>System Settings</span></button></nav></aside>
           <div class="dash-main">
             <div class="modview on" data-view="overview">
         <div class="card">
@@ -2074,7 +2048,17 @@
       function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
       function authError(err) {
-        var code = err && err.code ? err.code : "";
+        var code = err && err.code ? String(err.code) : "";
+        var msg = err && err.message ? String(err.message) : "";
+        var lowerMsg = msg.toLowerCase();
+        /* Firestore permission error: bare code "permission-denied" with no "auth/" prefix */
+        if ((code && code.indexOf("auth/") !== 0 && code.indexOf("permission-denied") !== -1) || msg.indexOf("Missing or insufficient permissions") !== -1) {
+          return "Could not save to the database — permission denied. Check your connection and try again.";
+        }
+        /* API-key / referer restriction: Identity Toolkit answers 403 PERMISSION_DENIED and the SDK surfaces it with an unusual auth/ code */
+        if (code.indexOf("permission-denied") !== -1 || msg.indexOf("PERMISSION_DENIED") !== -1 || lowerMsg.indexOf("referer") !== -1 || lowerMsg.indexOf("blocked") !== -1) {
+          return "This preview link is not allowed to use the school's Firebase — the API key only allows the live site. Create the account on the live site instead, or add this preview link to the API key's allowed list.";
+        }
         if (code === "auth/email-already-in-use") return "This email is already registered. Log in or use another email.";
         if (code === "auth/invalid-email") return "Enter a valid email address.";
         if (code === "auth/weak-password") return "Password must be at least 6 characters.";
@@ -2082,12 +2066,12 @@
         if (code === "auth/wrong-password") return "Wrong password. Try again.";
         if (code === "auth/too-many-requests") return "Too many attempts — please try again later.";
         if (code === "auth/network-request-failed") return "No internet connection. Check your connection and try again.";
-        if (code === "auth/operation-not-allowed" || code === "auth/invalid-app-credential" || code === "auth/captcha-check-failed" || code === "auth/missing-app-credential") return "Phone verification is not available yet — please use the email link.";
-        if (code === "auth/invalid-phone-number") return "Enter a valid mobile number in international format, e.g. +92 3xx xxxxxxx.";
-        if (code === "auth/invalid-verification-code") return "That SMS code is wrong or expired. Check the code and try again, or send a new code.";
-        if (code === "auth/code-expired") return "That SMS code has expired. Send a new code and try again.";
+        if (code === "auth/operation-not-allowed") return "This sign-in method is not enabled for this app. Please use email and password.";
+        if (code === "auth/api-key-not-valid" || code === "auth/invalid-api-key") return "The app's API key is not valid — check the Firebase setup.";
+        if (code === "auth/unauthorized-domain") return "This domain is not authorized for this app — open the live site instead.";
         if (code === "auth/requires-recent-login") return "For security, please log in again and retry.";
-        return "Something went wrong" + (code ? " (" + code + ")" : "") + " — please try again.";
+        var detail = msg ? msg.replace(/^Firebase:\s*/i, "").slice(0, 120) : "";
+        return "Something went wrong" + (code ? " (" + code + ")" : "") + (detail ? ": " + detail : "") + " — please try again.";
       }
 
       /* ---------- Classes: Nursery to 12th ---------- */
@@ -2315,6 +2299,7 @@
         expenses: [],
         hwSubs: [],
         messages: [],
+        links: [],
         settings: [],
         listenersOn: false
       };
@@ -2332,56 +2317,265 @@
       function attachListeners() {
         if (S.listenersOn || !fdb) return;
         S.listenersOn = true;
-        function watch(col, key, orderField) {
-          var q = fdb.collection(col);
-          if (orderField) q = q.orderBy(orderField, "desc");
+        /* Role-scoped listeners: every role requests ONLY the data the strict
+           Firestore rules allow it to read — never a whole collection it does
+           not own. Role and class come from the signed-in user's own users doc
+           (teacher / parent) or students doc (student); a parent's children
+           come from childIds on their own users doc. A collection a role may
+           not read is left empty, so wrong data is never shown. Filtered
+           results are sorted on the device (newest first) instead of using
+           orderBy(), so a single where() needs no composite index; the few
+           two-where queries (student examinations, notifications) still need
+           one — Firestore shows the create-index link in its first error. */
+        var role = myRole();
+        var uid = myUid();
+        var isAdmin = role === "principal" || role === "superadmin";
+        var myCls = null;
+        if (S.myStudent) myCls = S.myStudent.cls || null;
+        else if (S.me) myCls = S.me.cls || null;
+        var childIds = (S.me && S.me.role === "parent" && S.me.childIds) ? S.me.childIds.slice() : [];
+
+        function applyCache(key, arr, orderField) {
+          if (orderField) {
+            arr.sort(function (a, b) {
+              var av = a[orderField], bv = b[orderField];
+              if (typeof av === "number" && typeof bv === "number") return bv - av;
+              return String(bv == null ? "" : bv).localeCompare(String(av == null ? "" : av));
+            });
+          }
+          S[key] = arr;
+          if (key === "users") {
+            if (approvedPrincipalExists()) lsSet("ss_principal_known", "1");
+            if (S.me) {
+              var mine = arr.filter(function (u) { return u.id === S.me.id; })[0];
+              if (mine) S.me = mine;
+            }
+          }
+          if (key === "students" && S.myStudent) {
+            var ms = arr.filter(function (x) { return x.id === S.myStudent.id; })[0];
+            if (ms) S.myStudent = ms;
+          }
+          refreshCurrent();
+        }
+        function silent() { /* offline / permission / missing index — stay silent */ }
+        function watchQuery(key, q, orderField) {
           var un = q.onSnapshot(function (snap) {
             var arr = [];
             snap.forEach(function (d) { var o = d.data(); o.id = d.id; arr.push(o); });
-            S[key] = arr;
-            if (key === "users") {
-              if (approvedPrincipalExists()) lsSet("ss_principal_known", "1");
-              if (S.me) {
-                var mine = arr.filter(function (u) { return u.id === S.me.id; })[0];
-                if (mine) S.me = mine;
-              }
-            }
-            if (key === "students" && S.myStudent) {
-              var ms = arr.filter(function (x) { return x.id === S.myStudent.id; })[0];
-              if (ms) S.myStudent = ms;
-            }
-            refreshCurrent();
-          }, function () { /* offline / permission — stay silent */ });
+            applyCache(key, arr, orderField);
+          }, silent);
           unsubs.push(un);
         }
-        watch("users", "users");
-        watch("students", "students");
-        watch("submissions", "submissions");
-        watch("notices", "notices", "createdAt");
-        watch("homework", "homework", "createdAt");
-        watch("schools", "schools");
-        watch("examinations", "examinations");
-        watch("marks", "marks");
-        watch("notifications", "notifications", "createdAt");
-        watch("fee_structures", "feeStructures");
-        watch("fee_records", "feeRecords", "createdAt");
-        watch("payments", "payments");
-        watch("library_books", "books");
-        watch("book_transactions", "bookTx", "createdAt");
-        watch("transport", "transport");
-        watch("lab_items", "labItems");
-        watch("sports", "sports");
-        watch("events", "events");
-        watch("timetable", "timetable");
-        watch("leave_applications", "leaves", "createdAt");
-        watch("activity_logs", "logs", "createdAt");
-        watch("admissions", "admissions", "createdAt");
-        watch("study_materials", "materials", "createdAt");
-        watch("assignment_submissions", "hwSubs", "createdAt");
-        watch("messages", "messages", "createdAt");
-        watch("system_settings", "settings");
-        watch("subjects", "subjects");
-        watch("expenses", "expenses");
+        /* Several queries feeding one cache, merged and de-duplicated by doc id */
+        function watchMerged(key, queries, orderField) {
+          var qs = queries.filter(Boolean);
+          if (!qs.length) { S[key] = []; return; }
+          if (qs.length === 1) { watchQuery(key, qs[0], orderField); return; }
+          var buckets = qs.map(function () { return {}; });
+          function combine() {
+            var map = {};
+            buckets.forEach(function (b) { Object.keys(b).forEach(function (id) { map[id] = b[id]; }); });
+            applyCache(key, Object.keys(map).map(function (id) { return map[id]; }), orderField);
+          }
+          qs.forEach(function (q, i) {
+            var un = q.onSnapshot(function (snap) {
+              var b = {};
+              snap.forEach(function (d) { var o = d.data(); o.id = d.id; b[d.id] = o; });
+              buckets[i] = b;
+              combine();
+            }, silent);
+            unsubs.push(un);
+          });
+        }
+        function watchDoc(key, col, id) {
+          if (!id) { S[key] = []; return; }
+          var un = fdb.collection(col).doc(id).onSnapshot(function (doc) {
+            var arr = [];
+            if (doc.exists) { var o = doc.data(); o.id = doc.id; arr.push(o); }
+            applyCache(key, arr, null);
+          }, silent);
+          unsubs.push(un);
+        }
+        /* One document listener per id (a parent's children), merged */
+        function watchDocs(key, col, ids) {
+          if (!ids.length) { S[key] = []; return; }
+          var map = {};
+          ids.forEach(function (id) {
+            var un = fdb.collection(col).doc(id).onSnapshot(function (doc) {
+              if (doc.exists) { var o = doc.data(); o.id = doc.id; map[doc.id] = o; }
+              else { delete map[id]; }
+              applyCache(key, Object.keys(map).map(function (k) { return map[k]; }), null);
+            }, silent);
+            unsubs.push(un);
+          });
+        }
+        function full(col, key, orderField) { watchQuery(key, fdb.collection(col), orderField); }
+        function byClass(col, key, orderField) {
+          if (!myCls) { S[key] = []; return; }
+          watchQuery(key, fdb.collection(col).where("cls", "==", myCls), orderField);
+        }
+        function byStudent(col, key, orderField) {
+          watchQuery(key, fdb.collection(col).where("studentId", "==", uid), orderField);
+        }
+        /* 'in' / 'array-contains-any' accept at most 10 values — chunk larger lists */
+        function inQueries(col, field, values, arrayAny) {
+          var qs = [];
+          for (var i = 0; i < values.length; i += 10) {
+            var chunk = values.slice(i, i + 10);
+            qs.push(arrayAny ? fdb.collection(col).where(field, "array-contains-any", chunk)
+                             : fdb.collection(col).where(field, "in", chunk));
+          }
+          return qs;
+        }
+        function byChildren(col, key, orderField) { watchMerged(key, inQueries(col, "studentId", childIds, false), orderField); }
+        function none(key) { S[key] = []; }
+
+        /* users — Principal/Super Admin: all; Teacher/Parent: own doc only; Student: none */
+        if (isAdmin) full("users", "users");
+        else if (role === "teacher" || role === "parent") watchDoc("users", "users", uid);
+        else none("users");
+
+        /* students — Principal/Super Admin: all; Teacher: own class; Student: own doc; Parent: one listener per child */
+        if (isAdmin) full("students", "students");
+        else if (role === "teacher") byClass("students", "students");
+        else if (role === "student") watchDoc("students", "students", uid);
+        else if (role === "parent") watchDocs("students", "students", childIds);
+        else none("students");
+
+        /* homework, subjects, timetable, study materials — Principal/Super Admin & Parent: all; Teacher/Student: own class */
+        if (isAdmin || role === "parent") {
+          full("homework", "homework", "createdAt");
+          full("subjects", "subjects");
+          full("timetable", "timetable");
+          full("study_materials", "materials", "createdAt");
+        } else if (role === "teacher" || role === "student") {
+          byClass("homework", "homework", "createdAt");
+          byClass("subjects", "subjects");
+          byClass("timetable", "timetable");
+          byClass("study_materials", "materials", "createdAt");
+        } else {
+          none("homework"); none("subjects"); none("timetable"); none("materials");
+        }
+
+        /* examinations — Principal/Super Admin: all; Teacher: own class; Student: own class + published only; Parent: published only */
+        if (isAdmin) full("examinations", "examinations");
+        else if (role === "teacher") byClass("examinations", "examinations");
+        else if (role === "student") {
+          if (myCls) watchQuery("examinations", fdb.collection("examinations").where("cls", "==", myCls).where("published", "==", true), null);
+          else none("examinations");
+        }
+        else if (role === "parent") watchQuery("examinations", fdb.collection("examinations").where("published", "==", true), null);
+        else none("examinations");
+
+        /* marks — Principal/Super Admin: all; Teacher: own class; Student: own; Parent: own children's */
+        if (isAdmin) full("marks", "marks");
+        else if (role === "teacher") byClass("marks", "marks");
+        else if (role === "student") byStudent("marks", "marks");
+        else if (role === "parent") byChildren("marks", "marks");
+        else none("marks");
+
+        /* fee records, payments, book transactions — Principal/Super Admin: all; Teacher: none; Student: own; Parent: own children's */
+        if (isAdmin) {
+          full("fee_records", "feeRecords", "createdAt");
+          full("payments", "payments");
+          full("book_transactions", "bookTx", "createdAt");
+        } else if (role === "student") {
+          byStudent("fee_records", "feeRecords", "createdAt");
+          byStudent("payments", "payments");
+          byStudent("book_transactions", "bookTx", "createdAt");
+        } else if (role === "parent") {
+          byChildren("fee_records", "feeRecords", "createdAt");
+          byChildren("payments", "payments");
+          byChildren("book_transactions", "bookTx", "createdAt");
+        } else {
+          none("feeRecords"); none("payments"); none("bookTx");
+        }
+
+        /* fee structures — Principal/Super Admin & Parent: all; Teacher/Student: own class document only */
+        if (isAdmin || role === "parent") full("fee_structures", "feeStructures");
+        else if (role === "teacher" || role === "student") watchDoc("feeStructures", "fee_structures", myCls);
+        else none("feeStructures");
+
+        /* attendance submissions — Principal/Super Admin & Parent: all; Teacher/Student: own class */
+        if (isAdmin || role === "parent") full("submissions", "submissions");
+        else if (role === "teacher" || role === "student") byClass("submissions", "submissions");
+        else none("submissions");
+
+        /* leave applications — Principal/Super Admin: all; Teacher: own class + own, merged; Student: own; Parent: children's + own, merged */
+        if (isAdmin) full("leave_applications", "leaves", "createdAt");
+        else if (role === "teacher") {
+          var tLeaveQs = [fdb.collection("leave_applications").where("applicantUid", "==", uid)];
+          if (myCls) tLeaveQs.push(fdb.collection("leave_applications").where("cls", "==", myCls));
+          watchMerged("leaves", tLeaveQs, "createdAt");
+        }
+        else if (role === "student") watchQuery("leaves", fdb.collection("leave_applications").where("applicantUid", "==", uid), "createdAt");
+        else if (role === "parent") {
+          var pLeaveQs = inQueries("leave_applications", "studentId", childIds, false);
+          pLeaveQs.push(fdb.collection("leave_applications").where("applicantUid", "==", uid));
+          watchMerged("leaves", pLeaveQs, "createdAt");
+        }
+        else none("leaves");
+
+        /* assignment submissions — Principal/Super Admin: all; Teacher: own class; Student: own; Parent: own children's */
+        if (isAdmin) full("assignment_submissions", "hwSubs", "createdAt");
+        else if (role === "teacher") byClass("assignment_submissions", "hwSubs", "createdAt");
+        else if (role === "student") byStudent("assignment_submissions", "hwSubs", "createdAt");
+        else if (role === "parent") byChildren("assignment_submissions", "hwSubs", "createdAt");
+        else none("hwSubs");
+
+        /* messages — Principal/Super Admin: all; Teacher/Parent: sent + received, merged; Student: none */
+        if (isAdmin) full("messages", "messages", "createdAt");
+        else if (role === "teacher" || role === "parent") {
+          watchMerged("messages", [
+            fdb.collection("messages").where("toUid", "==", uid),
+            fdb.collection("messages").where("fromUid", "==", uid)
+          ], "createdAt");
+        }
+        else none("messages");
+
+        /* notifications — Principal/Super Admin: all; other roles: 4 targeted listeners, merged
+           (all / my role / me / my class — a parent's class listener has no class filter) */
+        if (isAdmin) full("notifications", "notifications", "createdAt");
+        else if (role) {
+          var nQs = [
+            fdb.collection("notifications").where("targetType", "==", "all"),
+            fdb.collection("notifications").where("targetType", "==", "role").where("targetRole", "==", role),
+            fdb.collection("notifications").where("targetType", "==", "user").where("targetUid", "==", uid)
+          ];
+          if (role === "parent") nQs.push(fdb.collection("notifications").where("targetType", "==", "class"));
+          else if (myCls) nQs.push(fdb.collection("notifications").where("targetType", "==", "class").where("targetClass", "==", myCls));
+          watchMerged("notifications", nQs, "createdAt");
+        }
+        else none("notifications");
+
+        /* transport — Principal/Super Admin: all; Teacher: none; Student: buses carrying me; Parent: buses carrying my children */
+        if (isAdmin) full("transport", "transport");
+        else if (role === "student") watchQuery("transport", fdb.collection("transport").where("studentIds", "array-contains", uid), null);
+        else if (role === "parent") watchMerged("transport", inQueries("transport", "studentIds", childIds, true), null);
+        else none("transport");
+
+        /* admissions, activity logs, expenses — Principal/Super Admin only */
+        if (isAdmin) {
+          full("admissions", "admissions", "createdAt");
+          full("activity_logs", "logs", "createdAt");
+          full("expenses", "expenses");
+        } else {
+          none("admissions"); none("logs"); none("expenses");
+        }
+
+        /* parent–student links — Principal/Super Admin: all; Parent: own links; others: none */
+        if (isAdmin) full("parent_student_links", "links");
+        else if (role === "parent") watchQuery("links", fdb.collection("parent_student_links").where("parentId", "==", uid), null);
+        else none("links");
+
+        /* shared collections — every role reads the full collection, as before */
+        full("schools", "schools");
+        full("notices", "notices", "createdAt");
+        full("library_books", "books");
+        full("lab_items", "labItems");
+        full("sports", "sports");
+        full("events", "events");
+        full("system_settings", "settings");
       }
       function detachListeners() {
         unsubs.forEach(function (u) { try { u(); } catch (e) {} });
@@ -2391,7 +2585,7 @@
         S.schools = []; S.examinations = []; S.marks = []; S.notifications = []; S.feeStructures = [];
         S.feeRecords = []; S.payments = []; S.books = []; S.bookTx = []; S.transport = []; S.labItems = [];
         S.sports = []; S.events = []; S.timetable = []; S.leaves = []; S.logs = []; S.admissions = [];
-        S.materials = []; S.hwSubs = []; S.messages = []; S.settings = []; S.subjects = []; S.expenses = [];
+        S.materials = []; S.hwSubs = []; S.messages = []; S.links = []; S.settings = []; S.subjects = []; S.expenses = [];
       }
       function currentScreen() {
         var el = document.querySelector(".screen.active");
@@ -2442,7 +2636,7 @@
         if (name === "login") renderLogin();
         var isDash = ["principal", "teacher", "student", "parent", "superadmin"].indexOf(name) !== -1;
         document.body.classList.toggle("in-app", isDash);
-        if (isDash) { setBottomNav(name); closeDrawers(); }
+        if (isDash) { setBottomNav(name); closeDrawers(); renderSidebars(); }
       }
       function schoolProfile() {
         if (S.schools && S.schools.length) { var sc0 = S.schools[0]; return { name: sc0.name, location: sc0.location || "", logo: sc0.logo || "" }; }
@@ -2607,7 +2801,6 @@
 
       function mustVerify() {
         if (!S.me || !S.user) return false;
-        if (S.me.verifiedBy === "phone") return false;
         return S.me.createdBy === "self" && !S.user.emailVerified;
       }
       function routeAfterAuth() {
@@ -2656,19 +2849,15 @@
         $("gate-resend").style.display = "none";
         $("gate-check").style.display = "none";
         $("gate-ok").style.display = "none";
-        var phoneBox = $("gate-phone-box");
-        if (phoneBox) phoneBox.style.display = "none";
+        var gerr = $("gate-err");
+        if (gerr) gerr.textContent = "";
+        gateKind = kind;
         if (kind === "verify") {
-          title = "Verify Your Account";
-          msg = "Verify by email OR by phone — whichever you complete first. Email: Firebase sent a verification LINK to your email (" + (S.user ? S.user.email : "") + "). Open your email and tap the link, then press Check Again below. Phone: use the SMS code option below instead.";
+          title = "Verify Your Email";
+          msg = "Firebase sent a verification LINK to your email (" + (S.user ? S.user.email : "") + "). Open your email app, tap the link, then come back here and press \"I've Verified — Check Again\" — the next step opens at once. This screen also re-checks by itself when you return to it.";
           $("gate-resend").style.display = "";
           $("gate-check").style.display = "";
           $("gate-check").textContent = "I've Verified — Check Again";
-          if (phoneBox) {
-            phoneBox.style.display = "";
-            var gp = $("gate-phone");
-            if (gp && S.me && S.me.phone && !gp.value) gp.value = S.me.phone;
-          }
         } else if (kind === "pending") {
           title = "Principal Approval Pending";
           msg = "Your teacher account is created, but the Principal has not approved it yet. Once the Principal approves it from Registration Approvals in their dashboard, you can log in — until then, even the correct email and password will not open the dashboard. (This approval applies to teachers only — Principals never need approval.)";
@@ -2699,145 +2888,71 @@
           btn.disabled = false;
         });
       });
-      $("gate-check").addEventListener("click", function () {
-        if (!S.user) return;
-        var btn = this;
-        btn.disabled = true;
-        S.user.reload().then(function () {
-          return loadMyDocs(S.user);
-        }).then(function () {
-          btn.disabled = false;
-          routeAfterAuth();
-          if (currentScreen() === "gate") toast("Still pending — please check again later");
-        }).catch(function () { btn.disabled = false; });
-      });
-
-      /* ================= Phone verification (Firebase Phone Auth, real SMS) ================= */
-      var pendingPhoneCredential = null;
-      var phoneVerifiedFlag = false;
-      var phoneConfirm = { su: null, gate: null };
-      var recaptchaVers = {};
-      function normalizePhone(raw) {
-        var p = (raw || "").replace(/[\s\-()]/g, "");
-        if (!p) return "";
-        if (p.charAt(0) === "+") return p;
-        if (p.indexOf("0092") === 0) return "+" + p.slice(2);
-        if (p.indexOf("92") === 0 && p.length >= 12) return "+" + p;
-        if (p.charAt(0) === "0") return "+92" + p.slice(1);
-        return "+" + p;
-      }
-      function getRecaptcha(containerId) {
-        if (recaptchaVers[containerId]) return recaptchaVers[containerId];
-        var v = new firebase.auth.RecaptchaVerifier(containerId, { size: "invisible" });
-        recaptchaVers[containerId] = v;
-        return v;
-      }
-      function phoneUnavailable(err, errEl) {
-        var code = err && err.code ? err.code : "";
-        if (code === "auth/operation-not-allowed" || code === "auth/invalid-app-credential" || code === "auth/missing-app-credential" || code === "auth/captcha-check-failed" || code === "auth/app-not-authorized") {
-          errEl.textContent = "Phone verification is not available yet — please use the email link.";
-          return true;
-        }
-        return false;
-      }
-      function sendSmsCode(ctx, phoneRaw, containerId, errEl, msgEl, codeWrap, sendBtn) {
-        errEl.textContent = "";
-        msgEl.style.display = "none";
-        if (!FB_OK || !auth) { errEl.textContent = "Firebase didn't load — check your internet and reopen the page."; return; }
-        var phone = normalizePhone(phoneRaw);
-        if (!phone || phone.length < 10) { errEl.textContent = "Enter a valid mobile number in international format, e.g. +92 3xx xxxxxxx."; return; }
-        sendBtn.disabled = true;
-        sendBtn.textContent = "Sending…";
-        var verifier;
-        try { verifier = getRecaptcha(containerId); } catch (e) { verifier = null; }
-        /* Real Firebase Phone Auth — signInWithPhoneNumber with invisible reCAPTCHA */
-        auth.signInWithPhoneNumber(phone, verifier).then(function (confirmationResult) {
-          phoneConfirm[ctx] = confirmationResult;
-          codeWrap.style.display = "";
-          msgEl.textContent = "SMS code sent to " + phone + ". Enter the 6-digit code from the message.";
-          msgEl.style.display = "";
-          sendBtn.disabled = false;
-          sendBtn.textContent = "Send SMS Code";
-        }).catch(function (err) {
-          sendBtn.disabled = false;
-          sendBtn.textContent = "Send SMS Code";
-          try { if (recaptchaVers[containerId]) { recaptchaVers[containerId].clear(); delete recaptchaVers[containerId]; } } catch (e) {}
-          if (!phoneUnavailable(err, errEl)) errEl.textContent = authError(err);
-        });
-      }
-      function verifySmsCode(ctx, codeRaw, errEl, msgEl, verifyBtn, onLinked) {
-        errEl.textContent = "";
-        var code = (codeRaw || "").trim();
-        var conf = phoneConfirm[ctx];
-        if (!conf) { errEl.textContent = "Send the SMS code first."; return; }
-        if (!/^\d{6}$/.test(code)) { errEl.textContent = "Enter the 6-digit SMS code."; return; }
-        verifyBtn.disabled = true;
-        verifyBtn.textContent = "Verifying…";
-        function fail(err) {
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = "Verify SMS Code";
-          if (!phoneUnavailable(err, errEl)) errEl.textContent = authError(err);
-        }
-        /* Signed-in user (gate): link the phone credential to this account */
-        if (S.user && S.me) {
-          var cred = null;
-          try { cred = firebase.auth.PhoneAuthProvider.credential(conf.verificationId, code); } catch (e) {}
-          if (!cred) { fail({ code: "auth/invalid-verification-code" }); return; }
-          S.user.linkWithCredential(cred).then(function () {
-            phoneVerifiedFlag = true;
-            if (S.me) S.me.verifiedBy = "phone";
-            if (fdb && S.me) fdb.collection("users").doc(S.me.id).update({ verifiedBy: "phone" }).catch(function () {});
-            verifyBtn.disabled = false;
-            verifyBtn.textContent = "Verify SMS Code";
-            msgEl.textContent = "Phone verified ✓";
-            msgEl.style.display = "";
-            toast("Phone verified");
-            if (onLinked) onLinked();
-            routeAfterAuth();
-          }).catch(function (err) {
-            if (err && err.code === "auth/provider-already-linked") {
-              phoneVerifiedFlag = true;
-              if (S.me) { S.me.verifiedBy = "phone"; if (fdb) fdb.collection("users").doc(S.me.id).update({ verifiedBy: "phone" }).catch(function () {}); }
-              verifyBtn.disabled = false; verifyBtn.textContent = "Verify SMS Code";
-              routeAfterAuth();
-              return;
-            }
-            fail(err);
-          });
+      /* ---------- Verification check (email link) ----------
+         The old button only called user.reload() once and swallowed every
+         error silently, so after tapping the email link it often looked
+         dead. This version: re-reads the fresh user from auth.currentUser,
+         forces a token refresh, reloads the profile, routes on success,
+         and always shows a clear message when the email is not verified
+         yet. It also runs automatically when the user returns to this
+         tab/screen, so Step 2 can open without any tap at all. */
+      var gateKind = "";
+      var gateChecking = false;
+      function checkVerification(manual) {
+        if (gateChecking) return;
+        if (!auth || !auth.currentUser) {
+          if (manual) { var e0 = $("gate-err"); if (e0) e0.textContent = "You are logged out. Go back and log in again."; }
           return;
         }
-        /* No account yet (Step 1, before Create Account): the Firebase confirmation result proves the code, then we sign the phone session out so the email account can be created. The proven number is recorded as verifiedBy: "phone" in Firestore. */
-        flowBusy = true;
-        var confirmWithCode = conf.confirm;
-        confirmWithCode.call(conf, code).then(function () {
-          phoneVerifiedFlag = true;
-          try { pendingPhoneCredential = firebase.auth.PhoneAuthProvider.credential(conf.verificationId, code); } catch (e) { pendingPhoneCredential = null; }
-          return auth.signOut().catch(function () { return null; });
+        gateChecking = true;
+        var btn = $("gate-check");
+        var oldLabel = btn ? btn.textContent : "";
+        if (btn) { btn.disabled = true; btn.textContent = "Checking…"; }
+        var errEl = $("gate-err");
+        if (errEl) errEl.textContent = "";
+        var user = auth.currentUser;
+        S.user = user;
+        user.reload().then(function () {
+          /* reload() updates the same object, but re-read currentUser to be safe */
+          if (auth.currentUser) { S.user = auth.currentUser; user = auth.currentUser; }
+          if (user.getIdToken) return user.getIdToken(true).catch(function () { return null; });
+          return null;
         }).then(function () {
-          flowBusy = false;
-          S.user = null;
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = "Verify SMS Code";
-          msgEl.textContent = "Phone verified ✓ — now tap Create Account below. Step 2 will open without the email link.";
-          msgEl.style.display = "";
-          toast("Phone verified");
+          return loadMyDocs(user);
+        }).then(function () {
+          gateChecking = false;
+          if (btn) { btn.disabled = false; btn.textContent = oldLabel || "Check Again"; }
+          if (gateKind === "verify" && user.emailVerified) {
+            var ok = $("gate-ok");
+            if (ok) { ok.textContent = "Email verified ✓ — opening the next step…"; ok.style.display = ""; }
+            toast("Email verified ✓");
+          }
+          routeAfterAuth();
+          if (currentScreen() === "gate" && manual) {
+            if (gateKind === "verify" && !user.emailVerified) {
+              if (errEl) errEl.textContent = "Not verified yet. Open the newest email from Firebase, tap its verification link, then press Check Again. Also check the Spam folder.";
+            } else if (gateKind === "pending") {
+              toast("Still waiting for Principal approval");
+            }
+          }
         }).catch(function (err) {
-          flowBusy = false;
-          fail(err);
+          gateChecking = false;
+          if (btn) { btn.disabled = false; btn.textContent = oldLabel || "Check Again"; }
+          if (errEl) errEl.textContent = "Could not check just now — " + authError(err) + " Tap Check Again to retry.";
         });
       }
-      $("su-phone-send").addEventListener("click", function () {
-        sendSmsCode("su", $("su-phone").value, "recaptcha-container-su", $("su-phone-err"), $("su-phone-msg"), $("su-phone-code-wrap"), this);
+      $("gate-check").addEventListener("click", function () { checkVerification(true); });
+      /* Auto-check when the user comes back from their email app */
+      window.addEventListener("focus", function () {
+        if (currentScreen() === "gate" && (gateKind === "verify" || gateKind === "pending")) checkVerification(false);
       });
-      $("su-phone-verify").addEventListener("click", function () {
-        verifySmsCode("su", $("su-phone-code").value, $("su-phone-err"), $("su-phone-msg"), this, null);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && currentScreen() === "gate" && (gateKind === "verify" || gateKind === "pending")) checkVerification(false);
       });
-      $("gate-phone-send").addEventListener("click", function () {
-        sendSmsCode("gate", $("gate-phone").value, "recaptcha-container-gate", $("gate-phone-err"), $("gate-phone-msg"), $("gate-phone-code-wrap"), this);
-      });
-      $("gate-phone-verify").addEventListener("click", function () {
-        verifySmsCode("gate", $("gate-phone-code").value, $("gate-phone-err"), $("gate-phone-msg"), this, null);
-      });
+      /* Gentle auto-recheck while the gate screen is open (stops itself once routed away) */
+      setInterval(function () {
+        if (currentScreen() === "gate" && gateKind === "verify" && auth && auth.currentUser && !auth.currentUser.emailVerified) checkVerification(false);
+      }, 6000);
 
       function loadMyDocs(user) {
         S.me = null; S.myStudent = null;
@@ -2865,13 +2980,13 @@
           loadMyDocs(user).then(function () {
             attachListeners();
             var role = myRole();
+            /* Login fix: opening the wrong role's login page used to sign
+               the user straight back out, which looked like "login is
+               broken". Now a correct email + password always logs in and
+               opens that account's own dashboard, whichever portal page
+               was used. */
             if (expectedRole && role && role !== expectedRole) {
-              var want = expectedRole;
-              expectedRole = null;
-              auth.signOut();
-              toast("This is a " + ROLE_LABEL[role] + " account — it cannot log in from the " + ROLE_LABEL[want] + " page. Go Home and choose " + ROLE_LABEL[role] + ".");
-              showScreen("home");
-              return;
+              toast("Logged in as " + ROLE_LABEL[role] + " — opening your " + ROLE_LABEL[role] + " dashboard.");
             }
             expectedRole = null;
             if (role) lsSet("ss_principal_known", "1");
@@ -2921,6 +3036,13 @@
         if (!name || !email || !pass) { err.textContent = "Name, email and password are all required."; return; }
         if (!validEmail(email)) { err.textContent = "Enter a valid email address."; return; }
         if (pass.length < 6) { err.textContent = "Password must be at least 6 characters."; return; }
+        /* Super Admin is optional: both fields together, or both blank to skip — checked before the Principal account is created */
+        var saEmailEarly = normEmail($("su-sa-email").value);
+        var saPassEarly = $("su-sa-pass").value;
+        if ((saEmailEarly && !saPassEarly) || (!saEmailEarly && saPassEarly)) { err.textContent = "Enter both Super Admin email and password, or leave both blank to skip."; return; }
+        if (saPassEarly && saPassEarly.length < 6) { err.textContent = "Super Admin password must be at least 6 characters."; return; }
+        if (saEmailEarly && saEmailEarly === email) { err.textContent = "Super Admin email must be different from the Principal email."; return; }
+        if (saEmailEarly && !validEmail(saEmailEarly)) { err.textContent = "Enter a valid Super Admin email, or leave it blank to skip."; return; }
         var btn = this;
         btn.disabled = true;
         btn.textContent = "Creating account…";
@@ -2929,19 +3051,16 @@
         auth.createUserWithEmailAndPassword(email, pass).then(function (cred) {
           newUser = cred.user;
           S.user = newUser;
-          return newUser.sendEmailVerification().catch(function () { return null; });
+          /* Force a fresh auth token so the Firestore write below is authenticated */
+          return newUser.getIdToken(true).catch(function () { return null; });
         }).then(function () {
-          /* If the SMS code was already verified on this step, link it now */
-          if (pendingPhoneCredential) {
-            return newUser.linkWithCredential(pendingPhoneCredential).then(function () { phoneVerifiedFlag = true; }).catch(function () { return null; });
-          }
-          return null;
+          return newUser.sendEmailVerification().catch(function () { return null; });
         }).then(function () {
           var doc = {
             role: "principal", status: "approved",
             name: name, email: email, phone: phone,
             photo: pendingPhotos.su || "", createdBy: "self", createdAt: Date.now(),
-            verifiedBy: phoneVerifiedFlag ? "phone" : ""
+            verifiedBy: ""
           };
           return fdb.collection("users").doc(newUser.uid).set(doc).then(function () {
             doc.id = newUser.uid;
@@ -2955,6 +3074,12 @@
                 return fdb.collection("users").doc(cred2.user.uid).set({
                   role: "superadmin", status: "approved", name: "Super Admin", email: saEmail,
                   phone: "", photo: "", createdBy: "setup", createdAt: Date.now()
+                }).catch(function () {
+                  /* The Principal account is already created and setup
+                     continues — but never hide that the Super Admin
+                     profile document did not save. */
+                  toast("Super Admin profile was not saved — your Principal account was created and setup will continue.");
+                  return null;
                 });
               }).then(function () { return secA.signOut().catch(function () { return null; }); })
                 .catch(function () { return null; });
@@ -3002,17 +3127,23 @@
         fdb.collection("users").doc(S.me.id).update({ school: name, location: location, schoolLogo: logo }).then(function () {
           S.me.school = name; S.me.location = location; S.me.schoolLogo = logo;
           lsSet("ss_school_profile", JSON.stringify({ name: name, location: location, logo: logo }));
-          fdb.collection("schools").doc(S.me.id).set({ name: name, location: location, logo: logo, principalId: S.me.id, principalName: S.me.name, email: S.me.email, schoolId: S.me.id, createdAt: Date.now() }).catch(function () {});
+          return fdb.collection("schools").doc(S.me.id).set({ name: name, location: location, logo: logo, principalId: S.me.id, principalName: S.me.name, email: S.me.email, schoolId: S.me.id, createdAt: Date.now() });
+        }).then(function () {
+          /* School anchor document — the strict Firestore rules identify
+             the school through system_settings/school, so it must exist
+             before setup is treated as complete. */
+          return fdb.collection("system_settings").doc("school").set({ schoolId: S.me.id, createdAt: Date.now() });
+        }).then(function () {
           logActivity("School details saved: " + name);
           pendingPhotos.sc = "";
           btn.disabled = false;
           btn.textContent = "Save School Details";
           toast("School details saved");
           showScreen("principal");
-        }).catch(function () {
+        }).catch(function (e) {
           btn.disabled = false;
           btn.textContent = "Save School Details";
-          err.textContent = "Not saved — check your internet and try again.";
+          err.textContent = "Not saved — " + (e && e.message ? e.message : "check your internet and try again.");
         });
       });
 
@@ -3036,15 +3167,32 @@
         btn.textContent = "Registering…";
         flowBusy = true;
         var photo = pendingPhotos.reg || "";
+        var teacherDoc = null;
         auth.createUserWithEmailAndPassword(email, pass).then(function (cred) {
           var u = cred.user;
           return u.sendEmailVerification().catch(function () { return null; }).then(function () {
-            return fdb.collection("users").doc(u.uid).set({
+            teacherDoc = {
               role: "teacher", status: "pending",
               name: name, email: email, phone: phone, subject: subject, cls: cls,
               photo: photo, createdBy: "self", createdAt: Date.now()
+            };
+            return fdb.collection("users").doc(u.uid).set(teacherDoc).then(function () {
+              teacherDoc.id = u.uid;
             });
           });
+        }).then(function () {
+          /* During registration S.me and S.schools are still empty, so
+             notify() and logActivity() below would carry an empty school
+             id and be refused by the strict rules. Set S.me to the new
+             teacher document and load the schools collection once (it is
+             readable by every signed-in role) so both writes carry the
+             correct school id and role. */
+          S.me = teacherDoc;
+          return fdb.collection("schools").get().then(function (snap) {
+            var arr = [];
+            snap.forEach(function (d) { var o = d.data(); o.id = d.id; arr.push(o); });
+            S.schools = arr;
+          }).catch(function () { return null; });
         }).then(function () {
           notify({ title: "New Teacher Registration", body: name + " (" + email + ") registered as a teacher for " + classLabel(cls) + " and is waiting for approval.", category: "General Announcement", targetType: "role", targetRole: "principal" });
           logActivity("Teacher registered: " + name);
@@ -3824,9 +3972,17 @@
         });
       }
       function schoolId() {
+        /* The schools collection is readable by every signed-in role and
+           its document id IS the Principal's uid — use it first, because
+           teachers and parents only listen to their OWN users document,
+           so the Principal is not in their S.users. */
+        if (S.schools && S.schools.length) {
+          var sch = S.schools[0];
+          return sch.principalId || sch.schoolId || sch.id || "";
+        }
         var princ = S.users.filter(function (u) { return u.role === "principal"; })[0];
         if (princ) return princ.id;
-        if (S.me) return S.me.id;
+        if (S.me && S.me.role === "principal") return S.me.id;
         return "";
       }
       function myUid() {
@@ -3938,7 +4094,7 @@
           var nm = sd.querySelector(".side-school-name");
           if (nm) nm.textContent = prof && prof.name ? prof.name : "Smart School";
           var lg = sd.querySelector(".side-logo");
-          if (lg) lg.innerHTML = prof && prof.logo ? '<img src="' + prof.logo + '" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover;display:block" />' : "";
+          if (lg) lg.innerHTML = prof && prof.logo ? '<img src="' + prof.logo + '" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover;display:block" />' : '<img src="assets/brand-logo.png" alt="Smart School logo" style="width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;background:#fff" />';
         });
       }
       if ($("scrim")) $("scrim").addEventListener("click", closeDrawers);
@@ -4106,10 +4262,11 @@
         var sname = prof && prof.name ? prof.name : "Smart School";
         var sloc = prof && prof.location ? prof.location : "";
         var plogo = $("page-school-logo"), pname = $("page-school-name");
+        var pmark = $("page-brand-mark");
         if (pname) pname.textContent = sname;
         if (plogo) {
-          if (prof && prof.logo) { plogo.src = prof.logo; plogo.style.display = ""; }
-          else plogo.style.display = "none";
+          if (prof && prof.logo) { plogo.src = prof.logo; plogo.style.display = ""; if (pmark) pmark.style.display = "none"; }
+          else { plogo.style.display = "none"; if (pmark) pmark.style.display = ""; }
         }
         var princ = principalDoc();
         if (key === "admissions") {
@@ -4217,7 +4374,7 @@
         }
       }
 
-      /* ---------- Forgot password + Phone OTP login ---------- */
+      /* ---------- Forgot password ---------- */
       $("forgot-btn").addEventListener("click", function () {
         var email = normEmail($("login-email").value);
         var err = $("login-error");
@@ -4230,36 +4387,6 @@
           err.textContent = "";
         }).catch(function (e) { err.textContent = authError(e); });
       });
-      $("li-phone-send").addEventListener("click", function () {
-        sendSmsCode("li", $("li-phone").value, "recaptcha-container-li", $("li-phone-err"), $("li-phone-msg"), $("li-phone-code-wrap"), this);
-      });
-      $("li-phone-verify").addEventListener("click", function () {
-        var errEl = $("li-phone-err");
-        errEl.textContent = "";
-        var conf = phoneConfirm["li"];
-        var code = $("li-phone-code").value.trim();
-        if (!conf) { errEl.textContent = "Send the SMS code first."; return; }
-        if (!/^\d{6}$/.test(code)) { errEl.textContent = "Enter the 6-digit SMS code."; return; }
-        var btn = this;
-        btn.disabled = true;
-        btn.textContent = "Verifying…";
-        expectedRole = loginRole;
-        var confirmWithCode = conf.confirm;
-        confirmWithCode.call(conf, code).then(function () {
-          btn.disabled = false;
-          btn.textContent = "Verify & Login";
-          var m = $("li-phone-msg");
-          m.textContent = "Phone verified — logging you in…";
-          m.style.display = "";
-          /* routing continues in onAuthStateChanged */
-        }).catch(function (err) {
-          expectedRole = null;
-          btn.disabled = false;
-          btn.textContent = "Verify & Login";
-          if (!phoneUnavailable(err, errEl)) errEl.textContent = authError(err);
-        });
-      });
-
       /* ---------- Homework attachment picker (teacher) ---------- */
       $("hw-file").addEventListener("change", function () {
         var file = this.files && this.files[0];
@@ -4539,7 +4666,7 @@
               var num = Number(v);
               if (isNaN(num) || num < 0 || num > exam.maxMarks) { return; }
               jobs.push(fdb.collection("marks").doc(docId).set({
-                examId: exam.id, studentId: st.id, obtained: num,
+                examId: exam.id, studentId: st.id, cls: exam.cls, obtained: num,
                 remarks: inputs[st.id].rem.value.trim(), schoolId: schoolId(), createdAt: Date.now()
               }).catch(function () { return null; }));
             });
@@ -6074,7 +6201,7 @@
           payments: S.payments, books: S.books, bookTx: S.bookTx, transport: S.transport,
           labItems: S.labItems, sports: S.sports, events: S.events, timetable: S.timetable,
           subjects: S.subjects, leaves: S.leaves, materials: S.materials, hwSubs: S.hwSubs,
-          messages: S.messages, admissions: S.admissions, expenses: S.expenses, logs: S.logs
+          messages: S.messages, links: S.links, admissions: S.admissions, expenses: S.expenses, logs: S.logs
         };
         downloadFile("smart-school-backup-" + todayKey(0) + ".json", JSON.stringify(data, null, 2), "application/json");
         logActivity("Database backup downloaded");
@@ -6099,8 +6226,8 @@
       }
 
     </script>
-      <script>
-      if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); }); }
+  <script>
+      if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function () {}); }
     </script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "background_color": "#fdf2f6",
-  "description": "Instagram reel aur video ka link paste karo aur video download karo.",
+  "background_color": "#0d0a12",
+  "description": "Download Instagram reels, videos and photos in HD, with optional watermark.",
   "display": "standalone",
   "icons": [
     {
@@ -26,7 +26,7 @@
   "scope": "https://hiqcc140-cpu.github.io/hashim-premium-apps/instagram-downloader/",
   "short_name": "InstaSaver",
   "start_url": "https://hiqcc140-cpu.github.io/hashim-premium-apps/instagram-downloader/",
-  "theme_color": "#E1306C",
+  "theme_color": "#d62976",
   "id": "https://hiqcc140-cpu.github.io/hashim-premium-apps/instagram-downloader/",
   "orientation": "portrait"
 }

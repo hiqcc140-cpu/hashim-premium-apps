@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hiqcc140-cpu.github.io/hashim-premium-apps/sitemap.xml

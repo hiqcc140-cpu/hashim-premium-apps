@@ -361,9 +361,12 @@
   .modal .m-actions{display:flex;gap:10px;margin-top:18px}
   .modal .m-actions .btn{flex:1}
   .btn-danger{background:var(--red);color:#fff}
-  .preview-stage{margin:0 auto;background:#000;border-radius:14px;overflow:hidden;
-    display:grid;place-items:center}
-  .preview-stage video{width:100%;height:100%;display:block;background:#000}
+  .preview-stage{position:relative;margin:0 auto;background:#000;border-radius:14px;
+    overflow:hidden;display:grid;place-items:center}
+  .preview-stage img.pbg{position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;filter:blur(18px) brightness(.72);transform:scale(1.18)}
+  .preview-stage video{position:relative;z-index:1;width:100%;height:100%;
+    display:block;background:transparent}
   .preview-controls{display:flex;gap:10px;margin-top:14px}
   .preview-controls .btn{flex:1}
   #toast{position:fixed;left:50%;
@@ -675,7 +678,8 @@
     .card-actions{flex-direction:column}
     .card-actions .details-btn{min-height:40px}
   }
-  .hook-pill{padding:7px 11px;border-bottom:3px solid var(--royal);box-shadow:none}
+  .hook-pill{padding:7px 11px;border-bottom:3px solid var(--royal);box-shadow:none;transition:opacity .45s ease}
+  .hook-pill.faded{opacity:0}
   .check-btn{color:rgba(255,255,255,.65)}
   .render-slot{margin-top:0}
   .render-slot:not(:empty){margin-top:10px}
@@ -761,6 +765,59 @@
   .clip-actions .btn{gap:8px}
   .clip-actions .btn svg{width:17px;height:17px}
   #detDownloadBtn svg,#selDownloadBtn svg{width:17px;height:17px}
+
+  /* ---------- Stable loading page + tidy Shorts grid ----------
+     Loading is a fixed full-screen overlay: nothing on it drifts,
+     slides or shifts while clips generate — only the ring, bar and
+     percent move, in place. Shorts cards keep one clean order
+     (frame, title, Download, Details) with badges that cannot
+     overlap each other. */
+  body.loading-lock{overflow:hidden}
+  #pageLoading{position:fixed;inset:0;height:100dvh;overflow:hidden;
+    overscroll-behavior:contain;touch-action:none;justify-content:center;
+    padding:18px 20px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #pageLoading::before,#pageLoading::after{animation:none}
+  .load-brand,.ring-wrap,#pageLoading h2,.load-bar-wrap,.load-actions,
+  .stage-list li,#loadStatus.status-swap{animation:none}
+  .load-brand .logo{animation:none}
+  .ring-wrap{margin:20px 0 2px;flex:0 0 auto}
+  .ring-wrap::before{animation:none}
+  .ring-wrap::after{animation:none;opacity:.7}
+  .ring-center .pct{min-width:3.2ch;text-align:center}
+  #pageLoading h2{min-height:30px;display:flex;align-items:center;justify-content:center}
+  #loadStatus{width:min(420px,100%);min-height:44px;display:flex;
+    align-items:center;justify-content:center;line-height:1.45}
+  .stage-list li{height:36px;transform:none}
+  .stage-list li.active{transform:none}
+  .stage-list li.active .dot{animation:none}
+  .stage-list li.done .dot{animation:none}
+  .load-actions{min-height:56px}
+  /* reserve the Retry row so nothing jumps if it appears */
+  #pageLoading #retryBtn.hidden{display:block!important;visibility:hidden;pointer-events:none}
+  @media(max-height:700px){
+    .ring-wrap{width:164px;height:164px;margin:12px 0 0}
+    .ring-wrap svg{width:164px;height:164px}
+    .ring-center .pct{font-size:42px}
+    .stage-list{margin-top:10px}
+    .stage-list li{height:31px;padding:4px}
+    #loadStatus{min-height:38px}
+    .load-actions{margin-top:12px}
+  }
+
+  .clips{align-items:stretch}
+  .clip{display:flex;flex-direction:column;animation:none}
+  .clip:hover{transform:none}
+  .thumb-wrap{flex:0 0 auto}
+  .clip-body{display:flex;flex-direction:column;flex:1}
+  .clip-body h3{height:36px;min-height:36px;overflow:hidden}
+  .card-actions{margin-top:auto;padding-top:2px}
+  .score-badge{max-width:calc(100% - 62px);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .time-badge{max-width:calc(100% - 18px);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .hook-pill{top:46px;max-width:86%}
+  .shorts-toolbar{flex-wrap:wrap}
+  .shorts-toolbar select{min-width:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest" />
 </head>
@@ -945,12 +1002,13 @@
 
         <label class="lbl">Framing</label>
         <div class="seg" id="fitSeg" role="group" aria-label="Framing">
-          <button data-v="fill" class="on">Fill (crop sides)</button>
-          <button data-v="fit">Full video (blur bg)</button>
+          <button data-v="fit" class="on">Full video (blur bg)</button>
+          <button data-v="fill">Fill frame (crop)</button>
         </div>
+        <p class="hint" id="fitHint">Full video keeps everything visible — subtitles and side text are never cut, and the empty space is filled with a blurred background, no black bars. Fill frame crops the sides to fill the whole screen.</p>
 
         <div class="switch-row">
-          <div><div class="t">Hook text</div><div class="d">Big text burned into the clip to stop the scroll.</div></div>
+          <div><div class="t">Hook text</div><div class="d">Shows only for the first 2.5 seconds, then fades out.</div></div>
           <label class="switch"><input type="checkbox" id="hookToggle" checked><span class="track"></span></label>
         </div>
         <input type="text" id="hookInput" value="Wait for it…" maxlength="60" autocomplete="off" aria-label="Hook text">
@@ -973,12 +1031,12 @@
             <label class="lbl" for="qualitySel">Output quality</label>
             <select id="qualitySel">
               <option value="540">Fast — 540p</option>
-              <option value="720" selected>HD — 720p</option>
-              <option value="1080">Full HD — 1080p</option>
+              <option value="720">HD — 720p</option>
+              <option value="1080" selected>Full HD — 1080p (best)</option>
             </select>
           </div>
         </div>
-        <p class="hint" id="qualityHint">9:16 at HD exports 720 × 1280. Higher quality takes longer to create.</p>
+        <p class="hint" id="qualityHint">9:16 at Full HD exports up to 1080 × 1920 at high bitrate, never stretched past your video's own resolution.</p>
             <label class="lbl" for="captionInput">Caption at bottom (optional)</label>
             <input type="text" id="captionInput" placeholder="e.g. Watch till the end!" maxlength="70" autocomplete="off">
             <label class="lbl" for="toneSel">Title tone</label>
@@ -1051,7 +1109,7 @@
       <p id="detWhy"></p>
       <div class="field-lbl"><span>Title</span><button class="copy-btn" id="detCopyTitle">Copy</button></div>
       <input type="text" id="detTitle" autocomplete="off">
-      <div class="field-lbl"><span>Hook text (on video)</span><button class="copy-btn" id="detCopyHook">Copy</button></div>
+      <div class="field-lbl"><span>Hook text (first 2.5s of video)</span><button class="copy-btn" id="detCopyHook">Copy</button></div>
       <input type="text" id="detHook" maxlength="60" autocomplete="off">
       <div class="field-lbl"><span>Hashtags</span><button class="copy-btn" id="detCopyTags">Copy</button></div>
       <textarea id="detTags" rows="2"></textarea>
@@ -1134,6 +1192,7 @@
   <div class="modal" role="dialog" aria-label="Clip preview">
     <h3 id="previewTitle">Clip preview</h3>
     <div class="preview-stage" id="previewStage">
+      <img class="pbg hidden" id="previewBg" alt="">
       <video id="previewVideo" playsinline preload="auto"></video>
     </div>
     <p class="hint" id="previewMeta" style="text-align:center"></p>
@@ -1198,7 +1257,7 @@
 var $ = function(id){ return document.getElementById(id); };
 var state = {
   blob:null, url:null, name:"", duration:0, vw:0, vh:0,
-  energy:null, scene:null, clips:[], format:"9:16", fit:"fill",
+  energy:null, scene:null, clips:[], format:"9:16", fit:"fit",
   page:"page1", processing:false, cancelFlag:false,
   rendering:false, renderCancel:false, audioCtx:null, renderSource:null,
   titleSeed:0, audioNote:"", clipLenUsed:0, previewClip:null,
@@ -1335,6 +1394,7 @@ function showPage(page,push,dir){
   void pageEl.offsetWidth; /* restart the slide-in animation */
   pageEl.classList.add(dir==="back" ? "page-enter-back" : "page-enter");
   $("pageLoading").classList.add("hidden");
+  document.body.classList.remove("loading-lock");
   document.querySelector("main").classList.remove("hidden");
   $("appFooter").classList.remove("hidden");
   document.querySelector("header").classList.remove("hidden");
@@ -1462,13 +1522,18 @@ var FORMAT_HINTS={
   "16:9":"16:9 wide is the normal YouTube / landscape format."
 };
 function refreshQualityHint(){
-  var q=parseInt($("qualitySel").value,10)||720, s=canvasSize(q);
+  var q=parseInt($("qualitySel").value,10)||1080, s=canvasSize(q);
   $("qualityHint").textContent=state.format+" at this quality exports "+s.w+" × "+s.h+
+    " at high bitrate"+(state.vw?" (capped at your video's own resolution, never stretched)":"")+
     ". Higher quality takes longer to create.";
   $("formatHint").textContent=FORMAT_HINTS[state.format]||"";
 }
 wireSeg("formatSeg","format",refreshQualityHint);
-wireSeg("fitSeg","fit");
+wireSeg("fitSeg","fit",function(){ refreshQualityHint();
+  $("fitHint").textContent = state.fit==="fill"
+    ? "Fill frame crops the sides so the video fills the whole screen — text near the edges of your video can get cut."
+    : "Full video keeps everything visible — subtitles and side text are never cut, and the empty space is filled with a blurred background, no black bars. Fill frame crops the sides to fill the whole screen.";
+});
 $("qualitySel").addEventListener("change",refreshQualityHint);
 $("hookToggle").addEventListener("change",function(){
   $("hookInput").disabled=!this.checked; });
@@ -1532,6 +1597,7 @@ function loadBlob(blob,name,stayOnPage1){
       if(!dur){ showError("errorBox1","This video could not be read. Try an MP4 file from your gallery."); return; }
       $("metaList1").innerHTML=metaHTML();
       $("metaList2").innerHTML=metaHTML();
+      refreshQualityHint();
       $("selectedCard").classList.remove("hidden");
       if(!$("topicInput").value){
         var guess=name.replace(/\.[a-z0-9]+$/i,"").replace(/[-_]+/g," ")
@@ -1796,6 +1862,7 @@ function showLoading(){
   $("appFooter").classList.add("hidden");
   document.querySelector("header").classList.add("hidden");
   $("pageLoading").classList.remove("hidden");
+  document.body.classList.add("loading-lock");
   window.scrollTo(0,0);
 }
 function askCancelProcessing(){
@@ -2165,7 +2232,14 @@ function pickClips(dur,clipLen,wantCount,energy,scene,isAuto){
         end=candEnd; break;
       }
     }
-    var startOut=Math.max(0,start-(start>0?0.3:0));
+    /* never open or close mid-scene-change: if a hard cut sits right
+       after the start (or right before the end), snap to the cut so
+       the clip begins and ends on clean scenes */
+    if(scene){
+      if(start+1<total&&sSec[start+1]>0.62&&end-(start+1)>=minClip) start=start+1;
+      if(end-1>start+Math.ceil(minClip)&&sSec[end-1]>0.62) end=end-1;
+    }
+    var startOut=Math.max(0,start-((start>0&&!(scene&&sSec[Math.min(total-1,start)]>0.55))?0.3:0));
     var endOut=Math.min(dur,end+0.5,startOut+maxLen);
     if(endOut-startOut<4) return null;
 
@@ -2484,6 +2558,8 @@ function teardownInlinePlayer(){
   inlinePlayer.video=null; inlinePlayer.clipId=null;
   document.querySelectorAll("#clipsGrid .clip.playing,#clipsGrid .clip.loading")
     .forEach(function(el){ el.classList.remove("playing","loading"); });
+  document.querySelectorAll("#clipsGrid .hook-pill.faded")
+    .forEach(function(el){ el.classList.remove("faded"); });
 }
 function pauseAllInline(except,teardown){
   if(teardown){ teardownInlinePlayer(); return; }
@@ -2598,8 +2674,12 @@ function toggleInlinePlay(clip,el){
       toast("Preview could not play — tap Download to create the clip"); }
   });
   var looping=false;
+  var pill=el.querySelector('[data-role=hookpill]');
   function checkEnd(){
-    if(inlinePlayer.video!==v || v.paused || looping) return;
+    if(inlinePlayer.video!==v) return;
+    /* hook text shows for the first 2.5s only — same as the download */
+    if(pill) pill.classList.toggle("faded", v.currentTime-clip.start>2.5);
+    if(v.paused || looping) return;
     if(v.currentTime>=clip.end){
       looping=true;
       var seeked=waitSeeked(v,1500);
@@ -2860,6 +2940,10 @@ function openPreview(clip,idx){
   if(h>maxH){ h=maxH; w=h*ratio[0]/ratio[1]; }
   stage.style.width=w+"px"; stage.style.height=h+"px";
   v.style.objectFit = state.fit==="fill" ? "cover" : "contain";
+  /* blur-fill preview too — no plain black bars, same as the download */
+  var pbg=$("previewBg");
+  if(state.fit!=="fill"&&clip.thumb){ pbg.src=clip.thumb; pbg.classList.remove("hidden"); }
+  else pbg.classList.add("hidden");
   if(v.src!==state.url) v.src=state.url;
   openModal("previewModal");
   v.currentTime=clip.start;
@@ -2897,10 +2981,26 @@ function pickMime(){
   return "";
 }
 function canvasSize(q){
-  q=q||parseInt($("qualitySel").value,10)||720;
-  if(state.format==="9:16") return {w:q,h:Math.round(q*16/9/2)*2};
-  if(state.format==="1:1") return {w:q,h:q};
-  return {w:Math.round(q*16/9/2)*2,h:q}; /* 16:9 */
+  q=q||parseInt($("qualitySel").value,10)||1080;
+  var w,h;
+  if(state.format==="9:16"){ w=q; h=Math.round(q*16/9/2)*2; }
+  else if(state.format==="1:1"){ w=q; h=q; }
+  else { w=Math.round(q*16/9/2)*2; h=q; } /* 16:9 */
+  /* Export at the source's own resolution (up to the chosen quality):
+     upscaling a smaller video only makes it blurrier and the file
+     bigger, so shrink the canvas until the visible picture is 1:1. */
+  var vw=state.vw, vh=state.vh;
+  if(vw&&vh){
+    var A=w/h, visW, fgW;
+    if(state.fit==="fill"){ visW=Math.min(vw,vh*A); fgW=w; }
+    else { visW=vw; fgW=Math.min(w,h*(vw/vh)); }
+    if(fgW>visW){
+      var k=visW/fgW;
+      w=Math.max(240,Math.floor(w*k/2)*2);
+      h=Math.max(240,Math.floor(h*k/2)*2);
+    }
+  }
+  return {w:w,h:h};
 }
 function wrapText(ctx,text,maxW){
   var words=text.split(/\s+/),lines=[],line="";
@@ -2936,11 +3036,67 @@ function drawPill(ctx,text,cx,y,maxW,fontPx,accent){
   lines.forEach(function(l,i){ ctx.fillText(l,cx,y+padY+lh*(i+0.5)); });
   ctx.shadowBlur=0;
 }
-function drawCover(ctx,video,W,H){
+function drawCover(ctx,video,W,H,crop){
   var vw=video.videoWidth||state.vw, vh=video.videoHeight||state.vh;
   if(!vw||!vh) return;
-  var s=Math.max(W/vw,H/vh), dw=vw*s, dh=vh*s;
-  ctx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh);
+  var cx=crop?crop.x:0, cy=crop?crop.y:0;
+  var cw=crop?crop.w:vw, ch=crop?crop.h:vh;
+  var s=Math.max(W/cw,H/ch), dw=cw*s, dh=ch*s;
+  ctx.drawImage(video,cx,cy,cw,ch,(W-dw)/2,(H-dh)/2,dw,dh);
+}
+/* Many downloaded videos carry black bars baked into the picture.
+   Sample three frames of the clip; rows/columns that are near-black
+   in ALL of them are bars, and get trimmed before framing — so the
+   export has no plain black bars and the real picture gets bigger.
+   A dark scene is never trimmed: a sample whose centre is dark is
+   ignored, and trims are capped at 28% per side. */
+async function detectLetterbox(video,clip){
+  var vw=video.videoWidth||state.vw, vh=video.videoHeight||state.vh;
+  var full={x:0,y:0,w:vw,h:vh};
+  if(!vw||!vh) return full;
+  var W2=96, H2=Math.max(24,Math.round(96*vh/vw));
+  var c=document.createElement("canvas"); c.width=W2; c.height=H2;
+  var cx=c.getContext("2d",{willReadFrequently:true});
+  var times=[clip.start+0.4,(clip.start+clip.end)/2,Math.max(clip.start,clip.end-0.6)];
+  var top=H2,bottom=H2,left=W2,right=W2,ok=0;
+  for(var i=0;i<times.length;i++){
+    if(state.renderCancel) return full;
+    await seekTo(video,times[i],1400);
+    var d;
+    try{
+      cx.drawImage(video,0,0,W2,H2);
+      d=cx.getImageData(0,0,W2,H2).data;
+    }catch(e){ continue; }
+    function rowDark(y){
+      var dark=0;
+      for(var x=0;x<W2;x++){ var o=(y*W2+x)*4;
+        if(d[o]<18&&d[o+1]<18&&d[o+2]<18) dark++; }
+      return dark/W2>0.94;
+    }
+    function colDark(x){
+      var dark=0;
+      for(var y=0;y<H2;y++){ var o=(y*W2+x)*4;
+        if(d[o]<18&&d[o+1]<18&&d[o+2]<18) dark++; }
+      return dark/H2>0.94;
+    }
+    if(rowDark(H2>>1)) continue; /* dark scene, not bars */
+    ok++;
+    var t=0; while(t<H2/2&&rowDark(t)) t++;
+    var b=0; while(b<H2/2&&rowDark(H2-1-b)) b++;
+    var l=0; while(l<W2/2&&colDark(l)) l++;
+    var r=0; while(r<W2/2&&colDark(W2-1-r)) r++;
+    top=Math.min(top,t); bottom=Math.min(bottom,b);
+    left=Math.min(left,l); right=Math.min(right,r);
+  }
+  if(!ok) return full;
+  if(top<2)top=0; if(bottom<2)bottom=0; if(left<2)left=0; if(right<2)right=0;
+  top=Math.min(top,Math.floor(H2*0.28)); bottom=Math.min(bottom,Math.floor(H2*0.28));
+  left=Math.min(left,Math.floor(W2*0.28)); right=Math.min(right,Math.floor(W2*0.28));
+  if(!top&&!bottom&&!left&&!right) return full;
+  var x=Math.round(left/W2*vw), y=Math.round(top/H2*vh);
+  var w=vw-Math.round((left+right)/W2*vw), h=vh-Math.round((top+bottom)/H2*vh);
+  if(w<vw*0.4||h<vh*0.4) return full;
+  return {x:x,y:y,w:w,h:h};
 }
 /* Hook/caption text never changes during an export, so render each pill
    ONCE to a sprite and blit it per frame. Redrawing wrapped text with
@@ -2959,7 +3115,7 @@ function makePillSprite(text,W,y,maxW,fontPx,accent){
   drawPill(c.getContext("2d"),text,c.width/2,pad,maxW,fontPx,accent);
   return {canvas:c,x:Math.round(W/2-c.width/2),y:Math.round(y-pad)};
 }
-function makeFrameCache(W,H,clip){
+function makeFrameCache(W,H,clip,crop){
   var hook=effectiveHook(clip);
   var pos=$("hookPosSel").value;
   var hy=pos==="center"?H*0.42:pos==="bottom"?H*0.68:H*0.055;
@@ -2967,42 +3123,58 @@ function makeFrameCache(W,H,clip){
   /* Blurred background is drawn from a tiny offscreen copy scaled up —
      a full-size ctx.filter blur every frame freezes low-end phones. */
   var bg=document.createElement("canvas");
-  bg.width=Math.max(36,Math.round(W/9)); bg.height=Math.max(36,Math.round(H/9));
+  bg.width=Math.max(48,Math.round(W/4)); bg.height=Math.max(48,Math.round(H/4));
   return {
     hook:makePillSprite(hook,W,hy,W*0.84,Math.round(Math.min(W,H)*0.075)+8,true),
     cap:makePillSprite(cap,W,H*0.845,W*0.84,Math.round(Math.min(W,H)*0.058)+6,false),
-    bgCanvas:bg,bgCtx:bg.getContext("2d",{alpha:false}),lastBg:0
+    bgCanvas:bg,bgCtx:bg.getContext("2d",{alpha:false}),lastBg:0,crop:crop||null
   };
 }
-function drawFrame(ctx,video,W,H,progress,cache){
+function drawFrame(ctx,video,W,H,progress,cache,elapsed,dur){
   ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
   var vw=video.videoWidth||state.vw, vh=video.videoHeight||state.vh;
+  var crop=cache?cache.crop:null;
+  var cw=crop?crop.w:vw, ch=crop?crop.h:vh;
   if(vw&&vh){
     if(state.fit==="fill"){
-      drawCover(ctx,video,W,H);
+      /* fill the whole frame from the centre — no black bars */
+      drawCover(ctx,video,W,H,crop);
     } else if(cache){
       var now=performance.now();
       if(now-cache.lastBg>120){ /* refresh blurred bg ~8x/sec, plenty */
         cache.lastBg=now;
-        drawCover(cache.bgCtx,video,cache.bgCanvas.width,cache.bgCanvas.height);
+        drawCover(cache.bgCtx,video,cache.bgCanvas.width,cache.bgCanvas.height,crop);
       }
       ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality="high";
       ctx.drawImage(cache.bgCanvas,0,0,W,H);
-      ctx.fillStyle="rgba(0,0,0,.38)"; ctx.fillRect(0,0,W,H);
-      var sf=Math.min(W/vw,H/vh), fw=vw*sf, fh=vh*sf;
-      ctx.drawImage(video,(W-fw)/2,(H-fh)/2,fw,fh);
+      ctx.fillStyle="rgba(0,0,0,.30)"; ctx.fillRect(0,0,W,H);
+      /* whole picture inside the frame — subtitles/side text never cut */
+      var sf=Math.min(W/cw,H/ch), fw=cw*sf, fh=ch*sf;
+      ctx.drawImage(video,crop?crop.x:0,crop?crop.y:0,cw,ch,(W-fw)/2,(H-fh)/2,fw,fh);
     } else {
-      drawCover(ctx,video,W,H);
+      drawCover(ctx,video,W,H,crop);
     }
   }
+  /* hook text: first 2.5 seconds only, fading out over the last 0.5s —
+     it must never sit on the whole clip */
+  var hookAlpha=1;
+  if(typeof elapsed==="number")
+    hookAlpha=elapsed<2?1:elapsed<2.5?(2.5-elapsed)/0.5:0;
   if(cache){
-    if(cache.hook) ctx.drawImage(cache.hook.canvas,cache.hook.x,cache.hook.y);
+    if(cache.hook&&hookAlpha>0){
+      ctx.globalAlpha=hookAlpha;
+      ctx.drawImage(cache.hook.canvas,cache.hook.x,cache.hook.y);
+      ctx.globalAlpha=1;
+    }
     if(cache.cap) ctx.drawImage(cache.cap.canvas,cache.cap.x,cache.cap.y);
   } else {
     var hook=$("hookToggle").checked?$("hookInput").value.trim():"";
-    if(hook){ var pos=$("hookPosSel").value;
+    if(hook&&hookAlpha>0){ var pos=$("hookPosSel").value;
       var hy=pos==="center"?H*0.42:pos==="bottom"?H*0.68:H*0.055;
-      drawPill(ctx,hook,W/2,hy,W*0.84,Math.round(Math.min(W,H)*0.075)+8,true); }
+      ctx.globalAlpha=hookAlpha;
+      drawPill(ctx,hook,W/2,hy,W*0.84,Math.round(Math.min(W,H)*0.075)+8,true);
+      ctx.globalAlpha=1; }
     var cap=$("captionInput").value.trim();
     if(cap) drawPill(ctx,cap,W/2,H*0.845,W*0.84,Math.round(Math.min(W,H)*0.058)+6,false);
   }
@@ -3010,6 +3182,14 @@ function drawFrame(ctx,video,W,H,progress,cache){
     ctx.fillStyle="rgba(255,255,255,.28)"; ctx.fillRect(0,H-7,W,7);
     ctx.fillStyle="#0866E8";
     ctx.fillRect(0,H-7,W*Math.max(0,Math.min(1,progress)),7);
+  }
+  /* gentle 0.3s fade in/out so the moment never starts or ends abruptly */
+  if(typeof elapsed==="number"&&dur>1){
+    var fade=Math.max(0,Math.min(1,elapsed/0.3,(dur-elapsed)/0.3));
+    if(fade<1){
+      ctx.fillStyle="rgba(0,0,0,"+(1-fade).toFixed(3)+")";
+      ctx.fillRect(0,0,W,H);
+    }
   }
 }
 /* Renders one clip to a Blob. onProgress(fraction). Throws "cancelled".
@@ -3035,11 +3215,15 @@ async function renderClipToBlob(clip,onProgress,previewCanvas){
   await new Promise(function(res){
     if(video.readyState>=2) return res();
     video.onloadeddata=res; setTimeout(res,3000); });
+  var len=clip.end-clip.start;
+  /* trim any black bars baked into the source before framing */
+  var crop=await detectLetterbox(video,clip);
   await seekTo(video,clip.start,2500);
   await yieldToMain();
   var ctx=canvas.getContext("2d",{alpha:false,desynchronized:true})||canvas.getContext("2d");
-  var cache=makeFrameCache(W,H,clip);
-  drawFrame(ctx,video,W,H,0,cache);
+  ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+  var cache=makeFrameCache(W,H,clip,crop);
+  drawFrame(ctx,video,W,H,0,cache,0,len);
   var AC=window.AudioContext||window.webkitAudioContext;
   if(!state.audioCtx) state.audioCtx=new AC();
   var actx=state.audioCtx;
@@ -3047,27 +3231,31 @@ async function renderClipToBlob(clip,onProgress,previewCanvas){
   if(!state.renderSource) state.renderSource=actx.createMediaElementSource(video);
   var dest=actx.createMediaStreamDestination();
   var audioNodes=[dest];
+  var fadeBase=$("loudToggle").checked?1.5:1;
+  var fadeGain=actx.createGain(); fadeGain.gain.value=0;
+  state.renderSource.connect(fadeGain);
   if($("loudToggle").checked){
-    var gn=actx.createGain(); gn.gain.value=1.5;
     var comp=actx.createDynamicsCompressor();
     comp.threshold.value=-18; comp.ratio.value=6;
-    state.renderSource.connect(gn); gn.connect(comp); comp.connect(dest);
-    audioNodes.push(gn,comp);
-  } else state.renderSource.connect(dest);
+    fadeGain.connect(comp); comp.connect(dest);
+    audioNodes.push(fadeGain,comp);
+  } else { fadeGain.connect(dest); audioNodes.push(fadeGain); }
   function cleanupAudio(){
     try{ state.renderSource.disconnect(); }catch(e){}
     audioNodes.forEach(function(n){ try{ n.disconnect(); }catch(e){} });
   }
-  var tracks=canvas.captureStream(30).getVideoTracks()
+  var tracks=canvas.captureStream(60).getVideoTracks()
     .concat(dest.stream.getAudioTracks());
   var mime=pickMime();
-  var q=parseInt($("qualitySel").value,10)||720;
-  /* a touch lower bitrate = far fewer encoder stalls on mid-range phones,
-     still clean quality for Shorts/TikTok */
+  var q=parseInt($("qualitySel").value,10)||1080;
+  /* high bitrate (about 8–12 Mbps at Full HD) so the export stays sharp
+     instead of blurry; scaled by the actual canvas size */
+  var bps=Math.round(W*H*30*0.18);
+  bps=Math.max(q>=1080?8000000:q>=720?6000000:3500000,Math.min(12000000,bps));
   var rec=new MediaRecorder(new MediaStream(tracks),{
     mimeType:mime||undefined,
-    videoBitsPerSecond:q>=1080?7000000:q>=720?4500000:2500000,
-    audioBitsPerSecond:128000
+    videoBitsPerSecond:bps,
+    audioBitsPerSecond:160000
   });
   var chunks=[];
   rec.ondataavailable=function(e){ if(e.data.size) chunks.push(e.data); };
@@ -3088,13 +3276,18 @@ async function renderClipToBlob(clip,onProgress,previewCanvas){
         clearInterval(watchdog);
         if(rvfcId && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(rvfcId);
         if(rafId) cancelAnimationFrame(rafId);
-        drawFrame(ctx,video,W,H,progressNow(),cache);
+        drawFrame(ctx,video,W,H,progressNow(),cache,video.currentTime-clip.start,len);
         if(onProgress) onProgress(progressNow());
         resolve();
       }
       function draw(){
         var now=performance.now();
-        drawFrame(ctx,video,W,H,progressNow(),cache);
+        var elapsed=video.currentTime-clip.start;
+        drawFrame(ctx,video,W,H,progressNow(),cache,elapsed,len);
+        if(fadeGain){
+          var fv=fadeBase*Math.max(0,Math.min(1,elapsed/0.3,(len-elapsed)/0.3));
+          fadeGain.gain.setTargetAtTime(fv,actx.currentTime,0.03);
+        }
         lastDraw=now;
         if(onProgress && now-lastUi>110){ lastUi=now; onProgress(progressNow()); }
         if(state.renderCancel||video.currentTime>=clip.end||video.ended) finish();
